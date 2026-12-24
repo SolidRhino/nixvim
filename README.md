@@ -4,6 +4,8 @@ A personal, fully declarative Neovim configuration built with [Nixvim](https://g
 
 [![Validate Nix Flake](https://github.com/SolidRhino/nixvim/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/SolidRhino/nixvim/actions/workflows/check.yml)
 
+![Nixvim with Catppuccin Frappé, Telescope file search, and a live Nix configuration preview](docs/screenshots/nixvim.png)
+
 ## Features
 
 - **Catppuccin Frappé** by default, with a choice of Base16 color schemes.
