@@ -36,20 +36,22 @@ jobs:
           Type "nvim -i NONE -n flake.nix"
           Enter
           Sleep 4s
-          Screenshot /tmp/nixvim-preview/editor.png
+          Screenshot editor.png
           Type ":Telescope find_files"
           Enter
           Sleep 1s
           Type "config/plug"
           Sleep 2s
-          Screenshot /tmp/nixvim-preview/telescope.png
+          Screenshot telescope.png
           Escape
           Type ":qa!"
           Enter
           TAPE
           vhs /tmp/nixvim-preview/demo.tape
-          ls -lh /tmp/nixvim-preview/*.png
+          ls -lh editor.png telescope.png
       - uses: actions/upload-artifact@v4
         with:
           name: nixvim-readme-preview
-          path: /tmp/nixvim-preview/*.png
+          path: |
+            editor.png
+            telescope.png
