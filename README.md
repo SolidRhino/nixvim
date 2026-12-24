@@ -1,62 +1,173 @@
 # Nixvim
 
-A standalone declarative Neovim configuration for Apple Silicon macOS and Linux.
+A personal, fully declarative Neovim configuration built with [Nixvim](https://github.com/nix-community/nixvim), [Nix Flakes](https://nixos.wiki/wiki/Flakes), and nixpkgs-unstable. One configuration for Apple Silicon macOS and Linux, with pinned dependencies, modern language tooling, and a keyboard-driven workflow.
 
-## Run and test
+[![Validate Nix Flake](https://github.com/SolidRhino/nixvim/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/SolidRhino/nixvim/actions/workflows/check.yml)
+
+## Features
+
+- **Catppuccin Frappé** by default, with a choice of Base16 color schemes.
+- **Completion:** Blink.cmp, LuaSnip, LSP, filesystem paths, buffer words, Git and optional Copilot.
+- **Navigation:** Telescope, mini.files, Grapple, Bufferline and smart splits.
+- **Editing:** Treesitter, text objects, folding, persistent undo, native commenting and mini.surround.
+- **Code intelligence:** native Neovim LSP, Trouble diagnostics, Conform formatting, nvim-lint and LazyGit.
+- **Spelling:** Dutch and English dictionaries for Markdown and TeX, including offline Dutch spelling files.
+- **AI (optional):** GitHub Copilot and CodeCompanion; disabled by default.
+- **Reproducible:** packages, plugins, and language servers are pinned in `flake.lock`. Updates are tested before automatic merging.
+
+## Quick start
+
+### Requirements
+
+- Nix with flakes and the `nix-command` experimental feature enabled.
+- A terminal capable of true color; a [Nerd Font](https://www.nerdfonts.com/) is recommended for the icons.
+
+Supported platforms: `aarch64-darwin` (Apple Silicon), `x86_64-linux`, and `aarch64-linux`.
+
+Try it without cloning or installing it into your profile:
 
 ```sh
-nix run . -- path/to/file
-nix build .#default
-nix flake check --all-systems --no-build
-./result/bin/nvim --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+nix run github:SolidRhino/nixvim -- .
 ```
 
-The configuration is split by functionality under `config/plug`, with shared
-settings and mappings in `config/sets.nix` and `config/keys.nix`. Nixvim and
-nixpkgs versions are locked by `flake.lock`; the editor uses the same configuration
-on each supported platform.
+Open a specific file:
 
-## Languages and tools
+```sh
+nix run github:SolidRhino/nixvim -- path/to/file
+```
 
-- Nix: nixd, nixfmt, statix, deadnix.
-- Svelte/TypeScript: Svelte, TypeScript, HTML, CSS and Tailwind language servers;
-  Prettier/Prettierd. Install the project's preferred Svelte Prettier plugin and,
-  for cross-file Svelte type information, `typescript-svelte-plugin` as needed.
-- PHP/Laravel: Intelephense (the only allowed unfree package), Blade highlighting
-  and Blade Formatter; Conform looks for the project's `vendor/bin/pint`.
-  Install Pint in the project using Composer, not the unrelated nixpkgs `pint`.
-- Python: Pyright and Ruff; shell: Bash language server, ShellCheck and shfmt;
-  Docker, Compose, YAML and JSON language servers and integration with SchemaStore.
-- Existing Go, Lua, Markdown, Terraform and Liquidsoap support is retained.
-  A project providing `liquidsoap-prettier` can use it for formatting.
+### Clone and customize
 
-Language server packages are fallbacks on `PATH`, so a devshell loaded by
-`direnv`/`devenv` can supply project-specific versions. Autoformat uses Conform;
-project-local Prettier and Pint are preferred by their formatter definitions.
+```sh
+git clone https://github.com/SolidRhino/nixvim.git
+cd nixvim
+nix run . -- flake.nix
+```
 
-Dutch and English spell checking is enabled in Markdown and TeX files; the Dutch
-spell files are bundled using fixed-output downloads, so no download on first use
-is required.
+Build the editor without installing it:
 
-## Notable mappings
+```sh
+nix build .#default
+./result/bin/nvim
+```
+
+Optionally install the flake into your user Nix profile:
+
+```sh
+nix profile install github:SolidRhino/nixvim
+```
+
+If you already have another Neovim package in your profile, use `nix run` instead to avoid a binary name conflict. To remove an installed profile entry, use `nix profile list` and `nix profile remove <name>`.
+
+## Language support
+
+| Language / ecosystem | Language server | Formatting and linting |
+| --- | --- | --- |
+| Nix | nixd | nixfmt, statix, deadnix |
+| JavaScript, TypeScript, React | ts_ls | Prettierd / Prettier |
+| Svelte | Svelte LSP, ts_ls | Prettierd / Prettier |
+| HTML, CSS, Tailwind CSS | HTML, CSS, Tailwind CSS LSP | Prettierd / Prettier |
+| PHP / Laravel / Blade | Intelephense | Composer-local Pint, Blade Formatter |
+| Python | Pyright | Ruff |
+| Go | gopls | LSP formatting |
+| Lua | lua_ls | StyLua |
+| Docker / Compose | Dockerfile and Compose language servers | Hadolint, yamllint |
+| YAML / JSON | yamlls, jsonls, SchemaStore | yamlfmt, yamllint, Prettier |
+| Shell | bashls | shfmt, ShellCheck |
+| Markdown / TeX | Marksman (Markdown) | Prettier (Markdown), Dutch and English spelling |
+| Terraform / HCL | terraformls | hclfmt / Terragrunt formatter |
+| Liquidsoap | Treesitter highlighting | Project-provided liquidsoap-prettier |
+
+Language servers are supplied as fallbacks on `PATH`, so tools provided by `direnv`, `devenv`, or a project shell can take precedence. Conform is the single formatting entry point and prefers project-local Prettier and Pint.
+
+**Project-specific setup:**
+
+- For Svelte, install the project's preferred Svelte Prettier plugin and, when needed, `typescript-svelte-plugin` for cross-file type information.
+- For Laravel, install Pint with Composer in the project (usually `vendor/bin/pint`). The unrelated nixpkgs package named `pint` is not used.
+- Intelephense is the only explicitly allowed unfree Nix package.
+
+## Keybindings
+
+The leader key is **Space**. Mini.clue displays available key sequences; use `<leader>sk` to search the complete mapping list.
 
 | Shortcut | Action |
 | --- | --- |
-| `<leader>cf` | Format (normal or selected range) |
+| `<leader><Space>` | Find project files |
+| `<leader>fr` | Search project text |
+| `<leader>ff` | Find files from the current file's directory |
+| `<leader>fg` | Recently opened files |
+| `<C-p>` | Find Git-tracked files |
+| `-` / `_` | Open mini.files at the current file / working directory |
+| `<leader>gg` | Open LazyGit |
+| `<leader>cf` | Format current file or selected range |
+| `gd` / `gr` | Go to definition / references |
+| `K` | Hover documentation |
+| `<leader>cr` / `<leader>ca` | Rename symbol / code action |
 | `<leader>cw` | Document symbols / outline |
 | `<leader>cx` / `<leader>cX` | Workspace / buffer diagnostics |
 | `[d` / `]d` | Previous / next diagnostic |
-| `<leader>xa` / `<leader>xA` | Swap next / previous parameter |
 | `<leader>df` / `<leader>dF` | Peek definition |
-| `<Tab>` / `<S-Tab>` | Cycle buffers in normal mode, completion in insert mode |
+| `<leader>xa` / `<leader>xA` | Swap next / previous parameter |
+| `<Tab>` / `<S-Tab>` | Cycle buffers (normal mode) / completion (insert mode) |
+| `<C-h/j/k/l>` | Navigate between splits |
 | `gc` / `gcc` | Native Neovim commenting |
+| `[s` / `]s` | Previous / next misspelled word |
+| `z=` | Spelling suggestions |
 
-AI is opt-in. Set `assistant` in `config/default.nix` to `copilot`,
-`codecompanion`, or `both`; its default is `none`. CodeCompanion uses Anthropic
-when enabled and reads credentials from the environment, not this repository.
+## Personalizing the editor
 
-## Updates
+The main entry point is [`config/default.nix`](config/default.nix). Set the desired theme or enable an AI assistant inside its existing `config` block:
 
-The daily lockfile workflow opens a PR when inputs change and calls the same
-Linux/Apple Silicon build and headless tests as ordinary pull requests. It merges
-only the exact commit that passed the checks; a failed check leaves the PR open.
+```nix
+config = {
+  theme = "catppuccin-frappe";
+  assistant = "none";
+  # "copilot", "codecompanion", and "both" are also available.
+  # Keep the existing extraConfigLua settings here.
+};
+```
+
+Copilot requires its own sign-in. CodeCompanion uses Anthropic when enabled; provide its API key through your environment (for example via your existing secret manager). Do not commit credentials.
+
+Configuration layout:
+
+```text
+flake.nix              # Packages, supported systems and checks
+flake.lock             # Pinned dependency versions
+config/
+  default.nix          # Imports, theme and assistant options
+  sets.nix             # Editor behavior and platform clipboard
+  keys.nix             # General keybindings
+  autocommands.nix     # Filetype behavior and spelling
+  colors/              # Base16 palettes
+  plug/
+    completion/        # Completion and AI
+    lsp/               # Language servers, formatting and linting
+    git/               # Git tools
+    mini/              # mini.nvim modules
+    treesitter/        # Parsers and text objects
+    ui/                # Navigation and interface
+    utils/             # Editing utilities
+tests/smoke.lua        # Actual wrapped-editor runtime test
+```
+
+## Maintenance
+
+Format the Nix configuration and evaluate every supported platform:
+
+```sh
+nix fmt
+nix flake check --all-systems --no-build
+nix flake check
+```
+
+Build and run the headless smoke test:
+
+```sh
+nix build .#default
+./result/bin/nvim --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+```
+
+The daily [lockfile update workflow](.github/workflows/update.yml) opens a pull request when inputs change. It runs the same native Linux and Apple Silicon macOS builds and Neovim runtime checks as ordinary PRs. Only the exact validated PR commit is automatically merged; a failed check leaves it open.
+
+Built with [Nixvim](https://nix-community.github.io/nixvim/) and the open-source Neovim ecosystem.
