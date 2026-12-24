@@ -5,21 +5,31 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: Exact commit to validate
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 jobs:
   check-flake:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
 
     steps:
     - name: Checkout
       uses: actions/checkout@v4
       with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        fetch-depth: 1
+        ref: ${{ inputs.ref || github.sha }}
+        persist-credentials: false
 
     - name: Install Nix
       uses: DeterminateSystems/nix-installer-action@main
@@ -27,7 +37,23 @@ jobs:
         logger: pretty
 
     - name: Evaluate Flake for all declared systems
+      if: runner.os == 'Linux'
       run: nix flake check --all-systems --no-build --accept-flake-config
 
     - name: Check Flake
+      if: runner.os == 'Linux'
       run: nix flake check --accept-flake-config
+
+    - name: Build wrapped Neovim
+      run: |
+        nvim_path=$(nix build .#default --no-link --print-out-paths --accept-flake-config)
+        echo "NVIM_PATH=$nvim_path/bin/nvim" >> "$GITHUB_ENV"
+
+    - name: Run headless smoke test
+      shell: bash
+      run: |
+        state=$(mktemp -d)
+        export XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data"
+        export XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache"
+        mkdir -p "$HOME/Documents"
+        "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'

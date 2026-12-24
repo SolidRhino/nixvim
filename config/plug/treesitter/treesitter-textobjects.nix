@@ -34,8 +34,8 @@ in
     (mkTextobjectMap [ "n" "x" "o" ] "[[" "move" "goto_previous_start" "@class.outer")
     (mkTextobjectMap [ "n" "x" "o" ] "[M" "move" "goto_previous_end" "@function.outer")
     (mkTextobjectMap [ "n" "x" "o" ] "[]" "move" "goto_previous_end" "@class.outer")
-    (mkTextobjectMap "n" "<leader>a" "swap" "swap_next" "@parameter.inner")
-    (mkTextobjectMap "n" "<leader>A" "swap" "swap_previous" "@parameter.outer")
+    (mkTextobjectMap "n" "<leader>xa" "swap" "swap_next" "@parameter.inner")
+    (mkTextobjectMap "n" "<leader>xA" "swap" "swap_previous" "@parameter.outer")
 
     # The upstream textobjects plugin removed LSP interop.
     # Preserve the existing peek shortcuts via the enabled Lspsaga plugin.

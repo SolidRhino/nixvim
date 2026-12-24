@@ -13,8 +13,10 @@
     register = "unnamedplus";
 
     providers = {
+      pbcopy.enable = pkgs.stdenv.hostPlatform.isDarwin;
+      xclip.enable = pkgs.stdenv.hostPlatform.isLinux;
       wl-copy = {
-        enable = true;
+        enable = pkgs.stdenv.hostPlatform.isLinux;
         package = pkgs.wl-clipboard;
       };
     };
@@ -85,6 +87,7 @@
 
     # Enable 24-bit colors
     termguicolors = true;
+    winborder = "rounded";
 
     # Enable the sign column to prevent the screen from jumping
     # signcolumn = "yes";
@@ -106,8 +109,8 @@
     # Place a column line
     # colorcolumn = "80";
 
-    # Reduce which-key timeout to 10ms
-    timeoutlen = 10;
+    # Allow time for multi-key mappings.
+    timeoutlen = 500;
 
     # Set encoding type
     encoding = "utf-8";

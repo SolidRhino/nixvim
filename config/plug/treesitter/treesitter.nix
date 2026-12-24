@@ -1,30 +1,13 @@
-{ pkgs, ... }:
+{ config, ... }:
 {
   filetype.extension.liq = "liquidsoap";
 
   plugins.treesitter = {
     enable = true;
-
-    settings = {
-      indent = {
-        enable = true;
-      };
-      highlight = {
-        enable = true;
-      };
-    };
-
-    folding = true;
-    languageRegister.liq = "liquidsoap";
+    highlight.enable = true;
+    indent.enable = true;
+    folding.enable = true;
     nixvimInjections = true;
-    grammarPackages = pkgs.vimPlugins.nvim-treesitter.allGrammars;
+    grammarPackages = config.plugins.treesitter.package.allGrammars;
   };
-
-  extraConfigLua = ''
-    local parser_config = require("nvim-treesitter.parsers").get_parser_configs()
-
-    parser_config.liquidsoap = {
-      filetype = "liquidsoap",
-    }
-  '';
 }

@@ -1,3 +1,4 @@
+{ config, lib, ... }:
 {
   plugins = {
     cmp-emoji = {
@@ -33,7 +34,6 @@
             option.get_bufnrs.__raw = "vim.api.nvim_list_bufs";
             keywordLength = 3;
           }
-          { name = "copilot"; }
           {
             name = "path"; # file system paths
             keywordLength = 3;
@@ -45,8 +45,8 @@
           { name = "rg"; }
           { name = "nvim_lua"; }
           { name = "git"; }
-
-        ];
+        ]
+        ++ lib.optional config.plugins.copilot-cmp.enable { name = "copilot"; };
 
         window = {
           completion = {

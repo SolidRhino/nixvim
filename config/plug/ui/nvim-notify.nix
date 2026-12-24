@@ -1,3 +1,4 @@
+{ config, lib, ... }:
 {
   plugins.notify = {
     enable = false;
@@ -9,7 +10,7 @@
       top_down = true;
     };
   };
-  keymaps = [
+  keymaps = lib.mkIf config.plugins.notify.enable [
     {
       mode = "n";
       key = "<leader>un";

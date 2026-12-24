@@ -10,7 +10,6 @@
         code_action = "💡"; # Can be any symbol you want 💡
       };
       hover = {
-        open_cmd = "!floorp"; # Choose your browser
         open_link = "gx";
       };
       diagnostic = {
@@ -174,9 +173,9 @@
     {
       mode = "n";
       key = "[d";
-      action = "<cmd>Lspsaga diagnostic_jump_next<CR>";
+      action = "<cmd>Lspsaga diagnostic_jump_prev<CR>";
       options = {
-        desc = "Next Diagnostic";
+        desc = "Previous Diagnostic";
         silent = true;
       };
     }
@@ -184,9 +183,9 @@
     {
       mode = "n";
       key = "]d";
-      action = "<cmd>Lspsaga diagnostic_jump_prev<CR>";
+      action = "<cmd>Lspsaga diagnostic_jump_next<CR>";
       options = {
-        desc = "Previous Diagnostic";
+        desc = "Next Diagnostic";
         silent = true;
       };
     }

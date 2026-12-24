@@ -93,6 +93,8 @@
       default = "none";
       type = lib.types.enum [
         "copilot"
+        "codecompanion"
+        "both"
         "none"
       ];
     };
