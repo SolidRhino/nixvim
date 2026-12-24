@@ -46,7 +46,7 @@
           { name = "nvim_lua"; }
           { name = "git"; }
         ]
-        ++ lib.optional config.plugins.copilot-cmp.enable { name = "copilot"; };
+        ++ lib.optional (builtins.elem config.assistant [ "copilot" "both" ]) { name = "copilot"; };
 
         window = {
           completion = {
