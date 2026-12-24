@@ -55,5 +55,14 @@ jobs:
         state=$(mktemp -d)
         export XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data"
         export XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache"
+        export HOME="$state/home"
         mkdir -p "$HOME/Documents"
-        "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+        NIXVIM_EXPECT_REFINE=0 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+
+        # A harmless fixture tests app detection, without installing/launching Refine.
+        mkdir -p "$HOME/Applications/Refine.app/Contents/MacOS"
+        printf '#!/bin/sh\nexit 1\n' > "$HOME/Applications/Refine.app/Contents/MacOS/Refine"
+        chmod +x "$HOME/Applications/Refine.app/Contents/MacOS/Refine"
+        expected=0
+        if [[ "$RUNNER_OS" == "macOS" ]]; then expected=1; fi
+        NIXVIM_EXPECT_REFINE="$expected" "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'

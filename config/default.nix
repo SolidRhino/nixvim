@@ -58,6 +58,7 @@
     ./plug/utils/illuminate.nix
     ./plug/utils/markview.nix
     ./plug/utils/obsidian.nix
+    ./plug/utils/refine.nix
     ./plug/utils/oil.nix
     ./plug/utils/spectre.nix
     ./plug/utils/trunk.nix

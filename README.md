@@ -14,7 +14,7 @@ A personal, fully declarative Neovim configuration built with [Nixvim](https://g
 - **Editing:** Treesitter, text objects, folding, persistent undo, native commenting and mini.surround.
 - **Code intelligence:** native Neovim LSP, Trouble diagnostics, Conform formatting, nvim-lint and LazyGit.
 - **Spelling:** Dutch and English dictionaries for Markdown and TeX, including offline Dutch spelling files.
-- **AI (optional):** GitHub Copilot and CodeCompanion; disabled by default.
+- **AI (optional):** GitHub Copilot and CodeCompanion; disabled by default. Local grammar and fluency suggestions through Refine on macOS, if the app is installed.
 - **Reproducible:** packages, plugins, and language servers are pinned in `flake.lock`. Updates are tested before automatic merging.
 
 ## Quick start
@@ -115,6 +115,7 @@ The leader key is **Space**. Mini.clue displays available key sequences; use `<l
 | `gc` / `gcc` | Native Neovim commenting |
 | `[s` / `]s` | Previous / next misspelled word |
 | `z=` | Spelling suggestions |
+| `<leader>ch` | Toggle checkbox in an Obsidian note |
 
 ## Personalizing the editor
 
@@ -130,6 +131,19 @@ config = {
 ```
 
 Copilot requires its own sign-in. CodeCompanion uses Anthropic when enabled; provide its API key through your environment (for example via your existing secret manager). Do not commit credentials.
+
+### Refine (optional, macOS only)
+
+[Refine.nvim](https://github.com/refine-sh/refine.nvim) is bundled as an optional plugin on macOS. It activates at Neovim startup only when the Refine app is installed (in Applications, your user Applications folder, or discoverable through Spotlight). Linux and Macs without Refine do not load the plugin or its mappings. There is no separate Nix profile, automatic app installation, or model download.
+
+Install Refine separately (macOS 14+, Refine 1.35+), for example with `brew install --cask refine`, set up a local model in the app, and restart Neovim. The plugin checks supported prose buffers while Refine is running; terminal focus requirements apply. Use `:RefineStatus` or `:checkhealth refine` for troubleshooting.
+
+| Shortcut | Action |
+| --- | --- |
+| `<leader>Rc` | Check buffer or visual selection |
+| `<leader>Rs` | Show suggestion |
+| `<leader>Ra` | Apply suggestion |
+| `[r` / `]r` | Previous / next suggestion |
 
 Configuration layout:
 
