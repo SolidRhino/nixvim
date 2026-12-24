@@ -1,56 +1,22 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 let
-  inherit (lib) mkIf;
-
-  pname = "codecompanion";
-  version = "v2.2.0";
-
-  codecompanion_enable = builtins.elem config.assistant [
+  enabled = builtins.elem config.assistant [
     "codecompanion"
     "both"
   ];
 in
 {
-  extraPlugins = lib.optionals codecompanion_enable (
-    with pkgs.vimUtils;
-    [
-      (buildVimPlugin {
-        inherit pname version;
-        src = pkgs.fetchFromGitHub {
-          owner = "olimorris";
-          repo = "codecompanion.nvim";
-          rev = "refs/tags/${version}";
-          hash = "sha256-VD3jI48H4n60aHzs8tf0FaZ+TRecjik78i71Yv+xVyY=";
-        };
-      })
-    ]
-  );
-
-  extraConfigLua = lib.mkIf codecompanion_enable ''
-    require("codecompanion").setup({
-       strategies = {
-         chat = {
-           adapter = "anthropic",
-         },
-         inline = {
-           adapter = "anthropic",
-         },
-         agent = {
-           adapter = "anthropic",
-         },
-       },
-    }
-      );
-  '';
-  keymaps = mkIf codecompanion_enable [
+  plugins.codecompanion = {
+    enable = enabled;
+    settings.interactions = {
+      chat.adapter = "anthropic";
+      inline.adapter = "anthropic";
+    };
+  };
+  keymaps = lib.mkIf enabled [
     {
       key = "<leader>ac";
-      action = ":CodeCompanionToggle<CR>";
+      action = "<cmd>CodeCompanionChat Toggle<CR>";
       mode = "n";
       options = {
         silent = true;
@@ -59,8 +25,11 @@ in
     }
     {
       key = "<leader>af";
-      action = ":CodeCompanionActions<CR>";
-      mode = "n";
+      action = "<cmd>CodeCompanionActions<CR>";
+      mode = [
+        "n"
+        "x"
+      ];
       options = {
         silent = true;
         desc = "CodeCompanion Actions";

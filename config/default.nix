@@ -8,10 +8,9 @@
 
     ./plug/colorscheme/colorscheme.nix
 
-    ./plug/completion/cmp.nix
+    ./plug/completion/blink.nix
     ./plug/completion/codecompanion.nix
-    ./plug/completion/copilot-cmp.nix
-    ./plug/completion/lspkind.nix
+    ./plug/completion/copilot.nix
     ./plug/completion/schemastore.nix
 
     ./plug/git/gitblame.nix
@@ -24,7 +23,7 @@
     ./plug/lsp/fidget.nix
     ./plug/lsp/lsp.nix
     ./plug/lsp/lspsaga.nix
-    ./plug/lsp/none-ls.nix
+    ./plug/lsp/lint.nix
     ./plug/lsp/trouble.nix
 
     ./plug/mini
@@ -52,7 +51,6 @@
     ./plug/utils/auto-session.nix
     ./plug/utils/colorizer.nix
     ./plug/utils/comment-box.nix
-    ./plug/utils/comment.nix
     ./plug/utils/flash.nix
     ./plug/utils/grapple.nix
     ./plug/utils/hardtime.nix

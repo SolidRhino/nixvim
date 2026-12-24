@@ -2,6 +2,8 @@
 local function check()
   assert(vim.v.errmsg == "", "Startup error: " .. vim.v.errmsg)
   assert(vim.o.timeoutlen == 500, "Expected a reasonable mapping timeout")
+  assert(type(require("blink.cmp").get_lsp_capabilities) == "function", "Blink completion not loaded")
+  assert(type(require("lint").try_lint) == "function", "Lint not loaded")
   assert(vim.fn.maparg("<leader>cf", "n") ~= "", "Missing format mapping")
   assert(require("conform").get_formatter_info("nixfmt").available, "Missing nixfmt")
   vim.cmd("enew")

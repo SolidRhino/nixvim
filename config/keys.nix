@@ -247,7 +247,7 @@
     {
       mode = "n";
       key = "<leader>j";
-      action = "<CMD> Grapple cycle forward <CR>";
+      action = "<CMD> Grapple cycle_tags next <CR>";
       options = {
         desc = "Grapple Cycle forward";
       };
@@ -256,7 +256,7 @@
     {
       mode = "n";
       key = "<leader>J";
-      action = "<CMD> Grapple cycle backward <CR>";
+      action = "<CMD> Grapple cycle_tags prev <CR>";
       options = {
         desc = "Grapple Cycle backward";
       };
