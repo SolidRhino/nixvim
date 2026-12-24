@@ -36,17 +36,21 @@ jobs:
       with:
         logger: pretty
 
+    - name: Test Refine release selection
+      if: runner.os == 'Linux'
+      run: python3 -B -m unittest discover -s tests -p 'test_*.py'
+
     - name: Evaluate Flake for all declared systems
       if: runner.os == 'Linux'
-      run: nix flake check --all-systems --no-build --accept-flake-config
+      run: nix flake check --all-systems --no-build --no-update-lock-file --accept-flake-config
 
     - name: Check Flake
       if: runner.os == 'Linux'
-      run: nix flake check --accept-flake-config
+      run: nix flake check --no-update-lock-file --accept-flake-config
 
     - name: Build wrapped Neovim
       run: |
-        nvim_path=$(nix build .#default --no-link --print-out-paths --accept-flake-config)
+        nvim_path=$(nix build .#default --no-update-lock-file --no-link --print-out-paths --accept-flake-config)
         echo "NVIM_PATH=$nvim_path/bin/nvim" >> "$GITHUB_ENV"
 
     - name: Run headless smoke test

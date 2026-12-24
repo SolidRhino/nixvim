@@ -1,17 +1,18 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  refineSource,
+  refineVersion,
+  ...
+}:
 {
   config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     extraPlugins = [
       {
         plugin = pkgs.vimUtils.buildVimPlugin {
           pname = "refine.nvim";
-          version = "1.2.0";
-          src = pkgs.fetchFromGitHub {
-            owner = "refine-sh";
-            repo = "refine.nvim";
-            rev = "00f86496aabc98d4cc4c5bf60f3e47869438aa78";
-            hash = "sha256-W/UlmiEVxa4CbWfQuW+xWg0WF2B9CFtNGlrFOx1UeoY=";
-          };
+          version = refineVersion;
+          src = refineSource;
           meta = {
             homepage = "https://github.com/refine-sh/refine.nvim";
             license = lib.licenses.mit;
