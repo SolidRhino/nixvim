@@ -42,7 +42,7 @@ in
 {
   plugins.alpha = {
     enable = true;
-    layout = [
+    settings.layout = [
       {
         type = "terminal";
         command = "${lib.getExe thissifine} && sleep 1";
