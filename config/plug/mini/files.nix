@@ -1,5 +1,12 @@
 { config, lib, ... }:
 {
+  # Nvim 0.13 no longer guarantees the old netrw autocommand group exists.
+  # mini.files 0.18 clears it during setup and VimEnter.
+  globals.loaded_nvim_dir_plugin = 1;
+  extraConfigLuaPre = ''
+    vim.api.nvim_create_augroup("FileExplorer", { clear = false })
+  '';
+
   plugins.mini.modules.files = {
     content = {
       filter.__raw = ''
