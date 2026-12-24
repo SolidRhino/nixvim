@@ -1,4 +1,17 @@
+{ pkgs, ... }:
 {
+  # English is built into Neovim; bundle Dutch spell files for offline use.
+  extraFiles = {
+    "spell/nl.utf-8.spl".source = pkgs.fetchurl {
+      url = "https://ftp.nluug.nl/pub/vim/runtime/spell/nl.utf-8.spl";
+      sha256 = "d13e4789865e87d86b8a76e9188954693e0a70eeb04ecb14a4c37d1253b393ec";
+    };
+    "spell/nl.utf-8.sug".source = pkgs.fetchurl {
+      url = "https://ftp.nluug.nl/pub/vim/runtime/spell/nl.utf-8.sug";
+      sha256 = "3e01c43e27e8d15dda3009d01c5b804c28f9e9588b645ddcc29170511e859b32";
+    };
+  };
+
   autoCmd = [
     # Vertically center document when entering insert mode
     {
@@ -28,7 +41,7 @@
         "latex"
         "markdown"
       ];
-      command = "setlocal spell spelllang=en,fr";
+      command = "setlocal spell spelllang=nl,en";
     }
     # Hilight yank text
     {

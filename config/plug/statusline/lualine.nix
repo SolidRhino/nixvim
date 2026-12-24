@@ -10,19 +10,19 @@ in
         theme = {
           normal = {
             a = {
-              bg = "#nil";
+              bg = "none";
             };
             b = {
-              bg = "nil";
+              bg = "none";
             };
             c = {
-              bg = "nil";
+              bg = "none";
             };
             z = {
-              bg = "nil";
+              bg = "none";
             };
             y = {
-              bg = "nil";
+              bg = "none";
             };
           };
         };
@@ -45,10 +45,10 @@ in
         lualine_a = [
           {
             __unkeyed = "mode";
-            fmt = "string.lower";
+            fmt.__raw = "string.lower";
             color = {
               fg = colors.base04;
-              bg = "nil";
+              bg = "none";
             };
             separator.left = "";
             separator.right = "";
@@ -60,7 +60,7 @@ in
             icon.__unkeyed = "";
             color = {
               fg = colors.base04;
-              bg = "nil";
+              bg = "none";
             };
             separator.left = "";
             separator.right = "";
@@ -73,7 +73,7 @@ in
         ];
         lualine_c = [
           {
-            __unkeyed = "diagnostic";
+            __unkeyed = "diagnostics";
             symbols = {
               error = " ";
               warn = " ";
@@ -82,7 +82,7 @@ in
             };
             color = {
               fg = colors.base08;
-              bg = "nil";
+              bg = "none";
             };
             separator.left = "";
             separator.right = "";
@@ -105,7 +105,7 @@ in
             };
             color = {
               fg = colors.base05;
-              bg = "nil";
+              bg = "none";
             };
             separator.left = "";
             separator.right = "";
@@ -116,7 +116,7 @@ in
             __unkeyed = "location";
             color = {
               fg = colors.base0B;
-              bg = "nil";
+              bg = "none";
             };
             separator.left = "";
             separator.right = "";

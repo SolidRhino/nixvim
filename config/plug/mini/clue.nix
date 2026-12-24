@@ -91,6 +91,61 @@ in
       }
     ];
     clues = [
+      {
+        mode = "n";
+        keys = "<leader>f";
+        desc = "+files";
+      }
+      {
+        mode = "n";
+        keys = "<leader>s";
+        desc = "+search";
+      }
+      {
+        mode = "n";
+        keys = "<leader>q";
+        desc = "+quit/session";
+      }
+      {
+        mode = "n";
+        keys = "<leader>g";
+        desc = "+git";
+      }
+      {
+        mode = "x";
+        keys = "<leader>g";
+        desc = "+git";
+      }
+      {
+        mode = "n";
+        keys = "<leader>u";
+        desc = "+ui";
+      }
+      {
+        mode = "n";
+        keys = "<leader>w";
+        desc = "+windows";
+      }
+      {
+        mode = "n";
+        keys = "<leader><Tab>";
+        desc = "+tabs";
+      }
+      {
+        mode = "n";
+        keys = "<leader>c";
+        desc = "+code";
+      }
+      {
+        mode = "x";
+        keys = "<leader>c";
+        desc = "+code";
+      }
+      {
+        mode = "n";
+        keys = "<leader>x";
+        desc = "+text objects";
+      }
       { __raw = "require('mini.clue').gen_clues.builtin_completion()"; }
       { __raw = "require('mini.clue').gen_clues.g()"; }
       { __raw = "require('mini.clue').gen_clues.marks()"; }

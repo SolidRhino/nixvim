@@ -11,83 +11,6 @@
         desc = "Clear search";
       };
     }
-    {
-      mode = "n";
-      key = "<leader>f";
-      action = "+find/file";
-      options = {
-        desc = "+file/file";
-      };
-    }
-    {
-      mode = "n";
-      key = "<leader>s";
-      action = "+search";
-      options = {
-        desc = "+search";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<leader>q";
-      action = "+quit/session";
-      options = {
-        desc = "+quit/session";
-      };
-    }
-
-    {
-      mode = [
-        "n"
-        "v"
-      ];
-      key = "<leader>g";
-      action = "+git";
-      options = {
-        desc = "+git";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<leader>u";
-      action = "+ui";
-      options = {
-        desc = "+ui";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<leader>w";
-      action = "+windows";
-      options = {
-        desc = "+windows";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<leader><Tab>";
-      action = "+tab";
-      options = {
-        desc = "+tab";
-      };
-    }
-
-    {
-      mode = [
-        "n"
-        "v"
-      ];
-      key = "<leader>c";
-      action = "+code";
-      options = {
-        desc = "+code";
-      };
-    }
-
     # Tabs
     {
       mode = "n";
@@ -147,46 +70,6 @@
       options = {
         silent = true;
         desc = "Split window right";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-h>";
-      action = "<C-W>h";
-      options = {
-        silent = true;
-        desc = "Move to window left";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-l>";
-      action = "<C-W>l";
-      options = {
-        silent = true;
-        desc = "Move to window right";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-k>";
-      action = "<C-W>k";
-      options = {
-        silent = true;
-        desc = "Move to window over";
-      };
-    }
-
-    {
-      mode = "n";
-      key = "<C-j>";
-      action = "<C-W>j";
-      options = {
-        silent = true;
-        desc = "Move to window bellow";
       };
     }
 
@@ -364,7 +247,7 @@
     {
       mode = "n";
       key = "<leader>j";
-      action = "<CMD> Grapple cycle forward <CR>";
+      action = "<CMD> Grapple cycle_tags next <CR>";
       options = {
         desc = "Grapple Cycle forward";
       };
@@ -373,7 +256,7 @@
     {
       mode = "n";
       key = "<leader>J";
-      action = "<CMD> Grapple cycle backward <CR>";
+      action = "<CMD> Grapple cycle_tags prev <CR>";
       options = {
         desc = "Grapple Cycle backward";
       };
@@ -420,14 +303,6 @@
       action = "<CMD>Telescope buffers sort_mru=true sort_lastused=true initial_mode=normal<CR>";
       options = {
         desc = "Next buffer";
-      };
-    }
-    {
-      mode = "n";
-      key = "<S-Tab>";
-      action = "<CMD>bprev<CR>";
-      options = {
-        desc = "Previous buffer";
       };
     }
   ];
