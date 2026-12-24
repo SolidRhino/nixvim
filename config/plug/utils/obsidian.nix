@@ -2,30 +2,21 @@
   plugins.obsidian = {
     enable = true;
     settings = {
-      completion = {
-        min_chars = 2;
-      };
-      new_notes_location = "current_dir";
+      legacy_commands = false;
       workspaces = [
         {
           name = "default";
           path = "~/Documents";
         }
       ];
-      mappings = {
-        gf = {
-          action = "require('obsidian').util.gf_passthrough";
-          opts = {
-            noremap = false;
-            expr = true;
-            buffer = true;
-          };
-        };
-        "<leader>ch" = {
-          action = "require('obsidian').util.toggle_checkbox";
-          opts.buffer = true;
-        };
-      };
+      callbacks.enter_note.__raw = ''
+        function()
+          vim.keymap.set("n", "<leader>ch", "<cmd>Obsidian toggle_checkbox<cr>", {
+            buffer = true,
+            desc = "Toggle Obsidian checkbox",
+          })
+        end
+      '';
     };
   };
 }

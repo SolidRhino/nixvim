@@ -8,6 +8,10 @@
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    refine = {
+      url = "github:refine-sh/refine.nvim/v1.2.0";
+      flake = false;
+    };
     pre-commit-hooks = {
       url = "github:cachix/pre-commit-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -36,10 +40,21 @@
           ...
         }:
         let
+          # The published release tag in the lock file is the package version.
+          lock = builtins.fromJSON (builtins.readFile ./flake.lock);
+          refineVersion =
+            pkgs.lib.removePrefix "v"
+              lock.nodes.${lock.nodes.${lock.root}.inputs.refine}.original.ref;
           nixvim' = nixvim.legacyPackages.${system};
           nvim = nixvim'.makeNixvimWithModule {
             inherit pkgs;
-            module = ./config;
+            module = {
+              imports = [ ./config ];
+              _module.args = {
+                refineSource = inputs.refine;
+                inherit refineVersion;
+              };
+            };
           };
         in
         {

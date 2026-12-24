@@ -32,13 +32,29 @@ jobs:
       with:
         logger: pretty
 
+    - name: Select latest stable Refine release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      shell: bash
+      run: |
+        gh api repos/refine-sh/refine.nvim/releases/latest | python3 .github/scripts/update-refine-release.py
+
     - name: Update Lockfile
-      uses: DeterminateSystems/update-flake-lock@main
+      run: nix flake update
+
+    - name: Open update pull request
       id: update
+      uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
       with:
-        pr-title: ':package:(flake): bump'
-        commit-msg: ':package:(flake): bump'
+        branch: update_flake_lock_action
+        delete-branch: true
+        title: ':package:(flake): bump'
+        commit-message: ':package:(flake): bump'
+        body: 'Automated flake inputs update, including the latest stable Refine release. Only the exact validated PR head can be merged.'
         token: ${{ secrets.GITHUB_TOKEN }}
+        add-paths: |
+          flake.nix
+          flake.lock
 
     - name: Capture exact PR head
       if: steps.update.outputs.pull-request-number != ''

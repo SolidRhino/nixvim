@@ -36,17 +36,21 @@ jobs:
       with:
         logger: pretty
 
+    - name: Test Refine release selection
+      if: runner.os == 'Linux'
+      run: python3 -B -m unittest discover -s tests -p 'test_*.py'
+
     - name: Evaluate Flake for all declared systems
       if: runner.os == 'Linux'
-      run: nix flake check --all-systems --no-build --accept-flake-config
+      run: nix flake check --all-systems --no-build --no-update-lock-file --accept-flake-config
 
     - name: Check Flake
       if: runner.os == 'Linux'
-      run: nix flake check --accept-flake-config
+      run: nix flake check --no-update-lock-file --accept-flake-config
 
     - name: Build wrapped Neovim
       run: |
-        nvim_path=$(nix build .#default --no-link --print-out-paths --accept-flake-config)
+        nvim_path=$(nix build .#default --no-update-lock-file --no-link --print-out-paths --accept-flake-config)
         echo "NVIM_PATH=$nvim_path/bin/nvim" >> "$GITHUB_ENV"
 
     - name: Run headless smoke test
@@ -55,5 +59,14 @@ jobs:
         state=$(mktemp -d)
         export XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data"
         export XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache"
+        export HOME="$state/home"
         mkdir -p "$HOME/Documents"
-        "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+        NIXVIM_EXPECT_REFINE=0 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+
+        # A harmless fixture tests app detection, without installing/launching Refine.
+        mkdir -p "$HOME/Applications/Refine.app/Contents/MacOS"
+        printf '#!/bin/sh\nexit 1\n' > "$HOME/Applications/Refine.app/Contents/MacOS/Refine"
+        chmod +x "$HOME/Applications/Refine.app/Contents/MacOS/Refine"
+        expected=0
+        if [[ "$RUNNER_OS" == "macOS" ]]; then expected=1; fi
+        NIXVIM_EXPECT_REFINE="$expected" "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'

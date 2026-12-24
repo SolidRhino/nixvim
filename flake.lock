@@ -129,12 +129,30 @@
         "type": "github"
       }
     },
+    "refine": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798139898,
+        "narHash": "sha256-W/UlmiEVxa4CbWfQuW+xWg0WF2B9CFtNGlrFOx1UeoY=",
+        "owner": "refine-sh",
+        "repo": "refine.nvim",
+        "rev": "00f86496aabc98d4cc4c5bf60f3e47869438aa78",
+        "type": "github"
+      },
+      "original": {
+        "owner": "refine-sh",
+        "ref": "v1.2.0",
+        "repo": "refine.nvim",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "nixvim": "nixvim",
-        "pre-commit-hooks": "pre-commit-hooks"
+        "pre-commit-hooks": "pre-commit-hooks",
+        "refine": "refine"
       }
     },
     "systems": {
