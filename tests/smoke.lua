@@ -6,19 +6,12 @@ local function check()
   assert(type(require("lint").try_lint) == "function", "Lint not loaded")
   assert(vim.fn.maparg("<leader>cf", "n") ~= "", "Missing format mapping")
   assert(require("conform").get_formatter_info("nixfmt").available, "Missing nixfmt")
-  -- Trace handled keymap deletion errors while reproducing the runtime failure.
-  for _, name in ipairs({ "nvim_del_keymap", "nvim_buf_del_keymap" }) do
-    local original = vim.api[name]
-    vim.api[name] = function(...)
-      local ok, err = pcall(original, ...)
-      if not ok then
-        io.stderr:write(name .. ": " .. vim.inspect({ ... }) .. ": " .. tostring(err) .. "\n" .. debug.traceback() .. "\n")
-        error(err, 0)
-      end
-    end
-  end
-  vim.cmd("enew")
-  vim.bo.filetype = "markdown"
+  -- Open a real Markdown buffer in the configured vault (no file is written).
+  -- Do not set 'filetype' on an unnamed buffer and then reuse it with :edit:
+  -- Markdown's undo_ftplugin can silently unmap already-removed mappings (E31).
+  local note = vim.fn.expand("~/Documents/") .. vim.fs.basename(vim.fn.tempname()) .. ".md"
+  vim.cmd("edit " .. vim.fn.fnameescape(note))
+  assert(vim.bo.filetype == "markdown", "Markdown filetype not detected")
   assert(vim.wo.spell, "Markdown spelling was not enabled")
   assert(vim.bo.spelllang == "nl,en", "Dutch/English spelling was not configured")
   assert(vim.fn.spellbadword("fiets")[1] == "", "Dutch dictionary is unavailable")
@@ -26,11 +19,6 @@ local function check()
   assert(Obsidian and Obsidian.opts.legacy_commands == false, "Legacy Obsidian commands are still enabled")
   assert(vim.fn.exists(":ObsidianBacklinks") == 0, "Legacy Obsidian command still registered")
   assert(vim.fn.exists(":Obsidian") == 2, "Modern Obsidian command missing")
-  io.stderr:write("Before note: " .. vim.v.errmsg .. "\n")
-  -- Enter a new, unsaved note in the configured vault. Never write user files.
-  local note = vim.fn.expand("~/Documents/") .. vim.fs.basename(vim.fn.tempname()) .. ".md"
-  vim.cmd("edit " .. vim.fn.fnameescape(note))
-  io.stderr:write("After note: " .. vim.v.errmsg .. "\n")
   assert(vim.b.obsidian_buffer, "Obsidian note not recognized")
   local checkbox = vim.fn.maparg("<leader>ch", "n", false, true)
   assert(checkbox.buffer == 1 and checkbox.rhs:lower() == "<cmd>obsidian toggle_checkbox<cr>", "Missing modern checkbox mapping")
