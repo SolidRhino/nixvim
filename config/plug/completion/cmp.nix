@@ -46,7 +46,10 @@
           { name = "nvim_lua"; }
           { name = "git"; }
         ]
-        ++ lib.optional (builtins.elem config.assistant [ "copilot" "both" ]) { name = "copilot"; };
+        ++ lib.optional (builtins.elem config.assistant [
+          "copilot"
+          "both"
+        ]) { name = "copilot"; };
 
         window = {
           completion = {
