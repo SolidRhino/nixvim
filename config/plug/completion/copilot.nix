@@ -6,7 +6,7 @@ let
   ];
 in
 {
-  plugins.copilot-cmp.enable = enabled;
+  plugins.blink-cmp-copilot.enable = enabled;
   plugins.copilot-lua = {
     enable = enabled;
     settings = {
