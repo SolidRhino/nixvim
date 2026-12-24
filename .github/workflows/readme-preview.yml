@@ -28,19 +28,22 @@ jobs:
           cat > /tmp/nixvim-preview/demo.tape <<'TAPE'
           Set Shell "bash"
           Set FontFamily "JetBrainsMono Nerd Font Mono"
-          Set FontSize 19
-          Set Width 1280
-          Set Height 760
+          Set FontSize 20
+          Set Width 1600
+          Set Height 900
           Set Padding 18
           Set TypingSpeed 30ms
-          Type "nvim -i NONE -n flake.nix"
+          Type "nvim -i NONE -n config/plug/completion/blink.nix"
           Enter
-          Sleep 4s
+          Sleep 12s
+          Type ":lua MiniNotify.clear()"
+          Enter
+          Sleep 1s
           Screenshot editor.png
           Type ":Telescope find_files"
           Enter
           Sleep 1s
-          Type "config/plug"
+          Type "config/plug/lsp"
           Sleep 2s
           Screenshot telescope.png
           Escape
