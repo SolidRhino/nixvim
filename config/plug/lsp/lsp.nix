@@ -1,3 +1,4 @@
+{ lib, ... }:
 let
   mapLsp = key: action: desc: {
     inherit key;
@@ -13,17 +14,36 @@ in
   plugins.lspconfig.enable = true;
   lsp = {
     inlayHints.enable = true;
-    servers = {
-      "*".config.capabilities.__raw = "require('blink.cmp').get_lsp_capabilities()";
-      html.enable = true;
-      lua_ls.enable = true;
-      nixd.enable = true;
-      marksman.enable = true;
-      pyright.enable = true;
-      gopls.enable = true;
-      terraformls.enable = true;
-      yamlls.enable = true;
-    };
+    servers =
+      lib.genAttrs
+        [
+          "bashls"
+          "cssls"
+          "docker_compose_language_service"
+          "dockerls"
+          "gopls"
+          "html"
+          "intelephense"
+          "jsonls"
+          "lua_ls"
+          "marksman"
+          "nixd"
+          "pyright"
+          "svelte"
+          "tailwindcss"
+          "terraformls"
+          "ts_ls"
+          "yamlls"
+        ]
+        (_: {
+          enable = true;
+          # Prefer versions supplied by direnv/devenv or project shells.
+          packageFallback = true;
+        })
+      // {
+        "*".config.capabilities.__raw = "require('blink.cmp').get_lsp_capabilities()";
+      };
+
     keymaps = [
       (mapLsp "gd" "definition" "Goto definition")
       (mapLsp "gr" "references" "Goto references")

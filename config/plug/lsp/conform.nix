@@ -10,7 +10,11 @@ in
     enable = true;
     autoInstall.enable = true;
     # This formatter is project-specific and is not provided by nixpkgs.
-    autoInstall.overrides."liquidsoap-prettier" = null;
+    autoInstall.overrides = {
+      "liquidsoap-prettier" = null;
+      # Laravel Pint is project-local; nixpkgs' `pint` is a different program.
+      pint = null;
+    };
     settings = {
       default_format_opts.lsp_format = "fallback";
       format_on_save.timeout_ms = 2000;
@@ -24,12 +28,19 @@ in
         javascriptreact = prettier;
         typescript = prettier;
         typescriptreact = prettier;
-        python = [ "black" ];
+        svelte = prettier;
+        json = prettier;
+        jsonc = prettier;
+        php = [ "pint" ];
+        blade = [ "blade-formatter" ];
+        sh = [ "shfmt" ];
+        python = [ "ruff_format" ];
         lua = [ "stylua" ];
         nix = [ "nixfmt" ];
         markdown = prettier;
         yaml = [ "yamlfmt" ];
-        terragrunt = [ "hclfmt" ];
+        hcl = [ "hcl" ];
+        terragrunt = [ "terragrunt_hclfmt" ];
       };
     };
   };

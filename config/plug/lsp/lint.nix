@@ -8,6 +8,9 @@
         "deadnix"
       ];
       yaml = [ "yamllint" ];
+      python = [ "ruff" ];
+      sh = [ "shellcheck" ];
+      dockerfile = [ "hadolint" ];
     };
   };
 }

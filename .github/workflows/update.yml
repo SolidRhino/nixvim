@@ -4,15 +4,27 @@ on:
   schedule:
   - cron: '0 0 * * *'
 
+concurrency:
+  group: bump-flake-inputs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
   update-lockfile:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      pr_number: ${{ steps.update.outputs.pull-request-number }}
+      head_sha: ${{ steps.head.outputs.sha }}
 
     steps:
     - name: Checkout
       uses: actions/checkout@v4
       with:
-        token: ${{ secrets.GITHUB_TOKEN }}
         fetch-depth: 1
 
     - name: Install Nix
@@ -28,8 +40,38 @@ jobs:
         commit-msg: ':package:(flake): bump'
         token: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Merge Changes
-      if: ${{ steps.update.outputs.pull-request-number != '' }}
-      run: gh pr merge ${{ steps.update.outputs.pull-request-number }} --squash --delete-branch
+    - name: Capture exact PR head
+      if: steps.update.outputs.pull-request-number != ''
+      id: head
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR_NUMBER: ${{ steps.update.outputs.pull-request-number }}
+      run: |
+        sha=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+        test -n "$sha"
+        echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  validate:
+    needs: update-lockfile
+    if: needs.update-lockfile.outputs.pr_number != ''
+    uses: ./.github/workflows/check.yml
+    with:
+      ref: ${{ needs.update-lockfile.outputs.head_sha }}
+    permissions:
+      contents: read
+
+  merge:
+    needs: [update-lockfile, validate]
+    if: needs.update-lockfile.outputs.pr_number != '' && needs.validate.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+    - name: Merge only the tested commit
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ needs.update-lockfile.outputs.pr_number }}
+        HEAD_SHA: ${{ needs.update-lockfile.outputs.head_sha }}
+      run: gh pr merge "$PR_NUMBER" --match-head-commit "$HEAD_SHA" --squash --delete-branch

@@ -43,6 +43,12 @@
           };
         in
         {
+          # Only Intelephense is unfree; keep other unfree packages disallowed.
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system;
+            config.allowUnfreePredicate = pkg: inputs.nixpkgs.lib.getName pkg == "intelephense";
+          };
+
           checks = {
             pre-commit-check = pre-commit-hooks.lib.${system}.run {
               src = ./.;
