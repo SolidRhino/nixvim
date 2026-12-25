@@ -1,6 +1,17 @@
 -- Run against the actual wrapped Neovim, not a clean configuration.
 local function check()
   assert(vim.v.errmsg == "", "Startup error: " .. vim.v.errmsg)
+  -- mini.files must still own intentional directory edits on both 0.12 and
+  -- 0.13; merely clearing the startup error would miss a broken explorer.
+  local directory = vim.fn.tempname()
+  vim.fn.mkdir(directory, "p")
+  vim.cmd.edit(vim.fn.fnameescape(directory))
+  assert(vim.wait(1000, function()
+    return MiniFiles.get_explorer_state() ~= nil
+  end, 10), "MiniFiles did not open a directory")
+  MiniFiles.close()
+  vim.fn.delete(directory, "d")
+  assert(vim.v.errmsg == "", "Directory browsing error: " .. vim.v.errmsg)
   assert(vim.o.timeoutlen == 500, "Expected a reasonable mapping timeout")
   assert(type(require("blink.cmp").get_lsp_capabilities) == "function", "Blink completion not loaded")
   assert(type(require("lint").try_lint) == "function", "Lint not loaded")
