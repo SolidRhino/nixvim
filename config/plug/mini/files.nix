@@ -1,10 +1,15 @@
 { config, lib, ... }:
 {
-  # Nvim 0.13 no longer guarantees the old netrw autocommand group exists.
-  # mini.files 0.18 clears it during setup and VimEnter.
+  # mini.files owns directory browsing. It clears the netrw FileExplorer
+  # group (0.18+) and the built-in dir.lua group on Neovim 0.13 (0.19+).
+  # The latter never exists when dir.lua is disabled, so create the empty
+  # compatibility group before setup rather than letting :autocmd! set E216.
   globals.loaded_nvim_dir_plugin = 1;
   extraConfigLuaPre = ''
     vim.api.nvim_create_augroup("FileExplorer", { clear = false })
+    if vim.fn.has("nvim-0.13") == 1 then
+      vim.api.nvim_create_augroup("nvim.dir", { clear = false })
+    end
   '';
 
   plugins.mini.modules.files = {
