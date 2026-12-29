@@ -184,6 +184,6 @@ nix build .#default
 ./result/bin/nvim --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
 ```
 
-The daily [lockfile update workflow](.github/workflows/update.yml) opens a pull request when inputs change, including when a new stable Refine release is published. It runs the same native Linux and Apple Silicon macOS builds and Neovim runtime checks as ordinary PRs. Only the exact validated PR commit is automatically merged; a failed check leaves it open.
+The daily [lockfile update workflow](.github/workflows/update.yml) opens a pull request when inputs change, including when a new stable Refine release is published. It runs the same native Linux and Apple Silicon macOS builds and Neovim runtime checks as ordinary PRs. Only the exact PR commit with both native build attestations is automatically merged; a failed check leaves it open. The [hourly retry workflow](.github/workflows/retry-macos.yml) retries a macOS job only when GitHub explicitly reports that the runner was not acquired, Linux passed, the target is still current, and at least an hour has passed. It makes at most three retries per run, and skips manual cancellations, real build failures and unknown errors. Ordinary main and same-repository PR checks also qualify; automated updates are merged only by the original update workflow.
 
 Built with [Nixvim](https://nix-community.github.io/nixvim/) and the open-source Neovim ecosystem.

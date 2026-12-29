@@ -1,0 +1,92 @@
+name: Retry unavailable macOS checks
+
+on:
+  schedule:
+    - cron: '21 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: retry-unavailable-macos
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: read
+    outputs:
+      job_id: ${{ steps.select.outputs.job_id }}
+      run_id: ${{ steps.select.outputs.run_id }}
+      attempt: ${{ steps.select.outputs.attempt }}
+      base_sha: ${{ steps.select.outputs.base_sha }}
+      pr_number: ${{ steps.select.outputs.pr_number }}
+      pr_sha: ${{ steps.select.outputs.pr_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select one positively identified capacity failure
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/retry-macos.py
+
+  retry:
+    needs: inspect
+    if: needs.inspect.outputs.job_id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Requeue only the selected macOS job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ needs.inspect.outputs.job_id }}
+          RUN_ID: ${{ needs.inspect.outputs.run_id }}
+          ATTEMPT: ${{ needs.inspect.outputs.attempt }}
+          BASE_SHA: ${{ needs.inspect.outputs.base_sha }}
+          PR_NUMBER: ${{ needs.inspect.outputs.pr_number }}
+          PR_SHA: ${{ needs.inspect.outputs.pr_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$JOB_ID" =~ ^[0-9]+$ && "$RUN_ID" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ ]]
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ && "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$main" != "$BASE_SHA" ]]; then
+            echo "Main changed; no retry."
+            exit 0
+          fi
+          if [[ "$PR_NUMBER" != 0 ]]; then
+            [[ "$PR_SHA" =~ ^[0-9a-f]{40}$ ]]
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+            if ! jq -e --arg sha "$PR_SHA" --arg repo "$GITHUB_REPOSITORY" '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo' <<<"$pr" >/dev/null; then
+              echo "PR changed; no retry."
+              exit 0
+            fi
+          fi
+          # Another retry may have started since the read-only inspection.
+          current=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          if ! jq -e --argjson attempt "$ATTEMPT" '.status == "completed" and .run_attempt == $attempt' <<<"$current" >/dev/null; then
+            echo "Run changed; no retry."
+            exit 0
+          fi
+          workflow_id=$(jq -er .workflow_id <<<"$current")
+          branch=$(jq -er .head_branch <<<"$current")
+          [[ "$workflow_id" =~ ^[0-9]+$ ]]
+          latest=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow_id/runs" -f branch="$branch" -f per_page=100 | jq -er --arg repo "$GITHUB_REPOSITORY" '.workflow_runs | map(select(.head_repository.full_name == $repo)) | sort_by(.created_at, .id) | last.id')
+          if [[ "$latest" != "$RUN_ID" ]]; then
+            echo "Newer run exists; no retry."
+            exit 0
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/rerun" --silent
