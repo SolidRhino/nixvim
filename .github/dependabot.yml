@@ -1,0 +1,11 @@
+version: 2
+# Flake inputs are already managed and validated by update.yml.
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
