@@ -11,7 +11,7 @@ A personal, fully declarative Neovim configuration built with [Nixvim](https://g
 - **Catppuccin Frappé** by default, with a choice of Base16 color schemes.
 - **Readability:** clearer current-line and selection highlights, high-contrast comments and line numbers, and an absolute current line number alongside relative motions.
 - **Completion:** Blink.cmp, LuaSnip, LSP, filesystem paths, buffer words, Git and optional Copilot.
-- **Navigation:** Telescope, mini.files, Grapple, Bufferline and smart splits.
+- **Navigation:** Telescope, mini.files, Grapple, Bufferline and smart splits. Snacks Input handles text prompts (session-only history); Telescope handles selection.
 - **Editing:** Treesitter, text objects, folding, persistent undo, native commenting and mini.surround.
 - **Code intelligence:** native Neovim LSP, Trouble diagnostics, Conform formatting, nvim-lint and LazyGit.
 - **Spelling:** Dutch and English dictionaries for Markdown and TeX, including offline Dutch spelling files.

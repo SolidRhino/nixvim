@@ -68,6 +68,62 @@ local function check()
   assert(type(require("lint").try_lint) == "function", "Lint not loaded")
   assert(vim.fn.maparg("<leader>cf", "n") ~= "", "Missing format mapping")
   assert(require("conform").get_formatter_info("nixfmt").available, "Missing nixfmt")
+  -- Snacks registers Input on UIEnter, which a headless editor will not
+  -- receive. Run the same plugin's initialization hook without a real UI.
+  if vim.ui.input ~= Snacks.input.input then
+    vim.api.nvim_exec_autocmds("UIEnter", { group = "snacks" })
+  end
+  assert(vim.ui.input == Snacks.input.input, "Snacks does not own vim.ui.input")
+  assert(not Snacks.config.picker.enabled and not Snacks.config.notifier.enabled, "Unrelated Snacks modules enabled")
+  assert(not Snacks.config.statuscolumn.enabled, "Snacks replaced the existing statuscolumn")
+  local parent = vim.api.nvim_get_current_win()
+  local history_path = vim.fn.stdpath("data") .. "/snacks/input.history"
+  local history_existed = vim.fn.filereadable(history_path) == 1
+  local called, response = false, nil
+  local prompt = vim.ui.input({ prompt = "Test input:", default = "fixture" }, function(value)
+    called, response = true, value
+  end)
+  assert(prompt:valid() and vim.bo[prompt.buf].filetype == "snacks_input", "Input prompt not opened")
+  assert(vim.api.nvim_win_get_config(prompt.win).relative == "win", "Input is not window-relative")
+  assert(prompt:text() == "fixture", "Input default was lost")
+  prompt:execute("confirm")
+  assert(vim.wait(1000, function() return called end, 10), "Input confirmation callback missing")
+  assert(response == "fixture" and vim.api.nvim_get_current_win() == parent, "Input did not return to caller")
+  called, response = false, nil
+  prompt = vim.ui.input({ prompt = "Cancel input:" }, function(value)
+    called, response = true, value
+  end)
+  prompt:execute("cancel")
+  assert(vim.wait(1000, function() return called end, 10) and response == nil, "Input cancellation callback failed")
+  local input_history = require("snacks.picker.util.history").stores.input
+  assert(input_history and input_history.path == nil, "Input history is not session-local")
+  assert(input_history:get(1) == "fixture", "Input history was not retained for the session")
+  -- ExitPre invokes this same method; it must never create a history file.
+  input_history:close()
+  assert(history_existed or vim.fn.filereadable(history_path) == 0, "Input history was written to disk")
+
+  -- Keep Telescope's actual picker and callback for vim.ui.select.
+  local item, index
+  vim.ui.select({ "choice" }, { prompt = "Test selection:" }, function(value, number)
+    item, index = value, number
+  end)
+  local picker_prompt = vim.api.nvim_get_current_buf()
+  assert(vim.bo[picker_prompt].filetype == "TelescopePrompt", "Selection did not open Telescope")
+  local action_state = require("telescope.actions.state")
+  assert(vim.wait(1000, function() return action_state.get_selected_entry() ~= nil end, 10), "Telescope did not select a result")
+  require("telescope.actions").select_default(picker_prompt)
+  assert(vim.wait(1000, function() return item ~= nil end, 10), "Selection callback missing")
+  assert(item == "choice" and index == 1, "Telescope returned a wrong choice")
+  assert(vim.api.nvim_get_current_win() == parent, "Selection did not return to caller")
+  called, item, index = false, nil, nil
+  vim.ui.select({ "cancelled choice" }, { prompt = "Cancel selection:" }, function(value, number)
+    called, item, index = true, value, number
+  end)
+  picker_prompt = vim.api.nvim_get_current_buf()
+  assert(vim.bo[picker_prompt].filetype == "TelescopePrompt", "Selection cancellation did not open Telescope")
+  require("telescope.actions").close(picker_prompt)
+  assert(vim.wait(1000, function() return called end, 10), "Selection cancellation callback missing")
+  assert(item == nil and index == nil and vim.api.nvim_get_current_win() == parent, "Selection cancellation returned a choice")
   -- Open a real Markdown buffer in the configured vault (no file is written).
   -- Do not set 'filetype' on an unnamed buffer and then reuse it with :edit:
   -- Markdown's undo_ftplugin can silently unmap already-removed mappings (E31).
