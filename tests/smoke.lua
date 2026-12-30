@@ -1,6 +1,57 @@
 -- Run against the actual wrapped Neovim, not a clean configuration.
+-- Relative luminance uses sRGB. Test the effective, resolved highlights
+-- after startup so a plugin's later highlight reset cannot hide a regression.
+local function luminance(rgb)
+  local function linear(channel)
+    channel = channel / 255
+    return channel <= 0.04045 and channel / 12.92 or ((channel + 0.055) / 1.055) ^ 2.4
+  end
+  return 0.2126 * linear(math.floor(rgb / 65536) % 256)
+    + 0.7152 * linear(math.floor(rgb / 256) % 256)
+    + 0.0722 * linear(rgb % 256)
+end
+
+local function contrast(fg, bg)
+  assert(type(fg) == "number" and type(bg) == "number", "Missing highlight colors")
+  local a, b = luminance(fg), luminance(bg)
+  return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05)
+end
+
+local function check_readability()
+  local function hl(name)
+    return vim.api.nvim_get_hl(0, { name = name, link = false })
+  end
+  assert(vim.wo.number and vim.wo.relativenumber, "Missing absolute/relative line numbers")
+  assert(vim.wo.cursorline and vim.wo.cursorlineopt == "both", "Missing cursor line or number highlight")
+
+  local normal, cursor = hl("Normal"), hl("CursorLine")
+  assert(cursor.bg and cursor.bg ~= normal.bg and not cursor.fg, "Cursor line must preserve syntax colors")
+  assert(contrast(normal.fg, cursor.bg) >= 4.5, "Cursor line text contrast is too low")
+  for _, name in ipairs({ "LineNr", "LineNrAbove", "LineNrBelow" }) do
+    assert(contrast(hl(name).fg, normal.bg) >= 4.5, name .. " contrast is too low")
+  end
+  local current = hl("CursorLineNr")
+  assert(current.bold and current.bg ~= cursor.bg, "Current line number must stand out")
+  assert(contrast(current.fg, current.bg) >= 4.5, "Current line number contrast is too low")
+  for _, name in ipairs({ "Comment", "@comment" }) do
+    local h = hl(name)
+    assert(h.italic, name .. " lost its visual distinction")
+    assert(contrast(h.fg, normal.bg) >= 4.5 and contrast(h.fg, cursor.bg) >= 4.5,
+      name .. " contrast is too low")
+  end
+
+  for _, name in ipairs({ "Visual", "PmenuSel", "TelescopeSelection", "BlinkCmpMenuSelection" }) do
+    local h = hl(name)
+    assert(h.bg ~= normal.bg and contrast(h.fg, h.bg) >= 4.5, name .. " selection is hard to read")
+  end
+  assert(hl("Visual").bg ~= cursor.bg, "Visual selection must differ from the cursor line")
+  assert(hl("TelescopeSelection").bold, "Telescope selection lacks a text cue")
+  assert(hl("BlinkCmpMenuSelection").underline, "Blink selection lacks a text cue")
+end
+
 local function check()
   assert(vim.v.errmsg == "", "Startup error: " .. vim.v.errmsg)
+  check_readability()
   -- mini.files must still own intentional directory edits on both 0.12 and
   -- 0.13; merely clearing the startup error would miss a broken explorer.
   local directory = vim.fn.tempname()

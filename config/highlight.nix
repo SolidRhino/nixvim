@@ -1,6 +1,8 @@
 { config, lib, ... }:
 let
   colors = import ../config/colors/${config.theme}.nix { };
+  # Edge Dark uses its text color for base02 instead of a surface shade.
+  focusBackground = if config.theme == "edge-dark" then colors.base03 else colors.base02;
 in
 {
   config = lib.mkIf config.colorschemes.base16.enable {
@@ -40,13 +42,19 @@ in
         fg = base00;
       };
 
+      # Preserve syntax colors on the focused line; the inverted number
+      # provides a separate, high-contrast location cue.
       CursorLine = {
-        fg = "none";
-        bg = "none";
+        bg = focusBackground;
       };
       CursorLineNr = {
-        fg = "none";
-        bg = "none";
+        fg = base00;
+        bg = base05;
+        bold = true;
+      };
+      Visual = {
+        fg = base00;
+        bg = base05;
       };
 
       StatusNormal = {
@@ -69,8 +77,9 @@ in
       };
 
       TelescopeSelection = {
-        fg = "none";
-        bg = base01;
+        fg = base05;
+        bg = focusBackground;
+        bold = true;
       };
 
       # Popup menu
@@ -87,8 +96,17 @@ in
         bg = base01;
       };
       PmenuSel = {
-        fg = "none";
-        bg = base02;
+        fg = base00;
+        bg = base05;
+        bold = true;
+      };
+      # Blink layers syntax-colored labels over the selected row. Keep its
+      # background dark and underline the selection as well as making it bold.
+      BlinkCmpMenuSelection = {
+        fg = base05;
+        bg = focusBackground;
+        bold = true;
+        underline = true;
       };
 
       # Completion
@@ -123,8 +141,14 @@ in
       };
 
       LineNr = {
-        fg = base03;
+        fg = base05;
         bg = "none";
+      };
+
+      # Comments remain distinguishable by italics without low-contrast text.
+      Comment = {
+        fg = base05;
+        italic = true;
       };
 
       # Noice
@@ -152,7 +176,7 @@ in
         fg = base0D;
       };
       TSComment = {
-        fg = base02;
+        fg = base05;
         italic = true;
       };
       TSConditional = {

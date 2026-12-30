@@ -9,6 +9,7 @@ A personal, fully declarative Neovim configuration built with [Nixvim](https://g
 ## Features
 
 - **Catppuccin Frappé** by default, with a choice of Base16 color schemes.
+- **Readability:** clearer current-line and selection highlights, high-contrast comments and line numbers, and an absolute current line number alongside relative motions.
 - **Completion:** Blink.cmp, LuaSnip, LSP, filesystem paths, buffer words, Git and optional Copilot.
 - **Navigation:** Telescope, mini.files, Grapple, Bufferline and smart splits.
 - **Editing:** Treesitter, text objects, folding, persistent undo, native commenting and mini.surround.

@@ -32,8 +32,8 @@
     };
   };
   opts = {
-    # Enable relative line numbers
-    number = false;
+    # Keep relative motions, with the absolute line number at the cursor.
+    number = true;
     relativenumber = true;
 
     # Set tabs to 2 spaces
@@ -93,7 +93,8 @@
     # signcolumn = "yes";
 
     # Enable cursor line highlight
-    cursorline = true; # Highlight the line where the cursor is located
+    cursorline = true;
+    cursorlineopt = "both";
 
     # Set fold settings
     # These options were reccommended by nvim-ufo
