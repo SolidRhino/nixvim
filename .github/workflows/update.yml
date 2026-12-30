@@ -162,12 +162,18 @@ jobs:
         fetch-depth: 0
 
     # Artifacts are scoped to this run and the exact PR head. A targeted
-    # retry can safely reuse the other platform's evidence for the same SHA.
+    # retry can safely reuse the other platforms' evidence for the same SHA.
     - name: Download Linux validation
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: validated-ubuntu-latest-${{ needs.update-lockfile.outputs.head_sha }}
         path: ${{ runner.temp }}/validation/linux
+
+    - name: Download ARM64 Linux validation
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: validated-ubuntu-24.04-arm-${{ needs.update-lockfile.outputs.head_sha }}
+        path: ${{ runner.temp }}/validation/linux-arm64
 
     - name: Download macOS validation
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

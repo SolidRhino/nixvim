@@ -35,7 +35,7 @@ class Publication(unittest.TestCase):
         self.tree = self.git("rev-parse", "HEAD^{tree}")
         self.git("push", "origin", update.BRANCH)
         self.validation = self.root / "validation"
-        for platform in ("linux", "macos"):
+        for platform in ("linux", "linux-arm64", "macos"):
             p = self.validation / platform
             p.mkdir(parents=True)
             (p / "validated-sha").write_text(self.head + "\n")
@@ -78,11 +78,22 @@ class Publication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tree"):
             update.check_commit(self.base, self.head, "0" * 40)
 
-    def test_stale_native_evidence(self):
-        (self.validation / "macos" / "validated-sha").write_text(self.base)
-        with self.assertRaisesRegex(ValueError, "validation is stale"):
-            self.publish()
-        self.assertEqual(update.remote_refs()[update.BASE_REF], self.base)
+    def test_missing_or_stale_native_evidence(self):
+        for platform in ("linux", "linux-arm64", "macos"):
+            evidence = self.validation / platform / "validated-sha"
+            with self.subTest(platform=platform, problem="missing"):
+                evidence.unlink()
+                with self.assertRaisesRegex(ValueError, f"{platform} validation is missing"):
+                    self.publish()
+                self.assertEqual(update.remote_refs(),
+                                 {update.BASE_REF: self.base, update.HEAD_REF: self.head})
+            with self.subTest(platform=platform, problem="stale"):
+                evidence.write_text(self.base)
+                with self.assertRaisesRegex(ValueError, f"{platform} validation is stale"):
+                    self.publish()
+                self.assertEqual(update.remote_refs(),
+                                 {update.BASE_REF: self.base, update.HEAD_REF: self.head})
+            evidence.write_text(self.head + "\n")
 
     def test_base_race_after_ref_check(self):
         self.git("switch", "main")
