@@ -49,6 +49,9 @@ def capacity_job(jobs, annotations, *, bump):
     expected = {linux_name, mac_name}
     if bump:
         expected |= {"update-lockfile", "merge"}
+        expected.add("prepare")
+        if jobs.get("prepare", {}).get("conclusion") != "success":
+            return None
     if set(jobs) != expected or any(j.get("status") != "completed" for j in jobs.values()):
         return None
     linux, mac = jobs[linux_name], jobs[mac_name]
@@ -121,6 +124,10 @@ def target(repo, run, main, bump, query, candidate):
                 or run["head_branch"] != "main" or run["head_sha"] != main):
             return None
         record = candidate(repo, run["id"])
+        # Do not retry legacy update workflows that could publish a squash
+        # onto an untested base, or records that no longer describe main.
+        if record.get("base") != main or not SHA.fullmatch(record.get("tree", "")):
+            return None
         number, sha = record["number"], record["sha"]
         if current_pr(repo, number, sha, main, query, bump=True):
             return number, sha

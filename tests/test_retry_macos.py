@@ -32,7 +32,7 @@ def jobs(bump=True):
         job(prefix + "check-flake (macos-15)", 12, "cancelled", runner=0),
     ]
     if bump:
-        checks += [job("update-lockfile", 13), job("merge", 14, "skipped")]
+        checks += [job("prepare", 15), job("update-lockfile", 13), job("merge", 14, "skipped")]
     return checks
 
 
@@ -56,6 +56,13 @@ class Classification(unittest.TestCase):
 
     def test_capacity(self):
         self.assertEqual(self.classify(jobs()), 12)
+
+    def test_read_only_preparation_required_when_present(self):
+        data = jobs()
+        self.assertEqual(self.classify(data), 12)
+        data[2]["conclusion"] = "failure"
+        self.assertIsNone(self.classify(data))
+        self.assertIsNone(self.classify([j for j in data if j["name"] != "prepare"]))
 
     def test_normal_check(self):
         self.assertEqual(self.classify(jobs(False), bump=False), 12)
@@ -107,7 +114,7 @@ class Selection(unittest.TestCase):
                      now=NOW, evidence=CAPACITY, check_jobs=None):
         update_runs = [run()] if update_runs is None else update_runs
         check_runs = check_runs or []
-        records = {"number": 41, "sha": HEAD} if records is None else records
+        records = {"number": 41, "sha": HEAD, "base": MAIN, "tree": "d" * 40} if records is None else records
 
         def query(path, paginated=False):
             if path.endswith("git/ref/heads/main"):
@@ -134,6 +141,12 @@ class Selection(unittest.TestCase):
         self.assertIsNone(self.run_selector(current_pr=pr(state="closed")))
         self.assertIsNone(self.run_selector(records={"number": 41, "sha": "c" * 40}))
         self.assertIsNone(self.run_selector(update_runs=[run(head_sha="c" * 40)]))
+
+    def test_stale_and_legacy_candidate_records(self):
+        for record in ({"number": 41, "sha": HEAD},
+                       {"number": 41, "sha": HEAD, "base": "e" * 40, "tree": "d" * 40},
+                       {"number": 41, "sha": HEAD, "base": MAIN, "tree": "invalid"}):
+            self.assertIsNone(self.run_selector(records=record))
 
     def test_active_or_newer_run_blocks_retry(self):
         self.assertIsNone(self.run_selector(update_runs=[run(), run(
