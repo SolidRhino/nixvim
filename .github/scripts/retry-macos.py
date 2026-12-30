@@ -41,12 +41,13 @@ def step_succeeded(job, name):
 
 
 def capacity_job(jobs, annotations, *, bump):
-    """Return one job ID only if both Linux and preparation already passed."""
+    """Return one macOS job ID only if both Linux builds and preparation passed."""
     prefix = "validate / " if bump else ""
-    linux_name = prefix + "check-flake (ubuntu-latest)"
+    linux_names = (prefix + "check-flake (ubuntu-latest)",
+                   prefix + "check-flake (ubuntu-24.04-arm)")
     mac_name = prefix + "check-flake (macos-15)"
     jobs = latest_jobs(jobs)
-    expected = {linux_name, mac_name}
+    expected = {*linux_names, mac_name}
     if bump:
         expected |= {"update-lockfile", "merge"}
         expected.add("prepare")
@@ -54,14 +55,17 @@ def capacity_job(jobs, annotations, *, bump):
             return None
     if set(jobs) != expected or any(j.get("status") != "completed" for j in jobs.values()):
         return None
-    linux, mac = jobs[linux_name], jobs[mac_name]
-    if (linux.get("conclusion") != "success"
-            or not step_succeeded(linux, "Build wrapped Neovim")
-            or not step_succeeded(linux, "Run headless smoke test")):
-        return None
+    mac = jobs[mac_name]
+    for name in linux_names:
+        linux = jobs[name]
+        if (linux.get("conclusion") != "success"
+                or not step_succeeded(linux, "Verify native runner system")
+                or not step_succeeded(linux, "Build wrapped Neovim")
+                or not step_succeeded(linux, "Run headless smoke test")
+                or (bump and not step_succeeded(linux, "Upload native validation"))):
+            return None
     if bump:
-        if (jobs["update-lockfile"].get("conclusion") != "success"
-                or not step_succeeded(linux, "Upload native validation")):
+        if jobs["update-lockfile"].get("conclusion") != "success":
             return None
         merge = jobs["merge"]
         # The aggregate result can occasionally be false-green when a runner
@@ -69,6 +73,7 @@ def capacity_job(jobs, annotations, *, bump):
         blocked_on_mac = (
             merge.get("conclusion") == "failure"
             and step_succeeded(merge, "Download Linux validation")
+            and step_succeeded(merge, "Download ARM64 Linux validation")
             and any(s.get("name") == "Download macOS validation"
                     and s.get("conclusion") == "failure"
                     for s in merge.get("steps") or [])

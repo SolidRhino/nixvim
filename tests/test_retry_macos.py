@@ -14,7 +14,7 @@ MAIN = "a" * 40
 HEAD = "b" * 40
 NOW = dt.datetime(2026, 12, 29, 10, tzinfo=dt.timezone.utc)
 CAPACITY = ["The job was not acquired by runner"]
-BUILD = ["Build wrapped Neovim", "Run headless smoke test"]
+BUILD = ["Verify native runner system", "Build wrapped Neovim", "Run headless smoke test"]
 
 
 def job(name, id_, conclusion="success", *, steps=(), runner=1, attempt=1):
@@ -30,6 +30,8 @@ def jobs(bump=True):
         job(prefix + "check-flake (ubuntu-latest)", 11,
             steps=BUILD + (["Upload native validation"] if bump else [])),
         job(prefix + "check-flake (macos-15)", 12, "cancelled", runner=0),
+        job(prefix + "check-flake (ubuntu-24.04-arm)", 16,
+            steps=BUILD + (["Upload native validation"] if bump else [])),
     ]
     if bump:
         checks += [job("prepare", 15), job("update-lockfile", 13), job("merge", 14, "skipped")]
@@ -60,7 +62,7 @@ class Classification(unittest.TestCase):
     def test_read_only_preparation_required_when_present(self):
         data = jobs()
         self.assertEqual(self.classify(data), 12)
-        data[2]["conclusion"] = "failure"
+        next(j for j in data if j["name"] == "prepare")["conclusion"] = "failure"
         self.assertIsNone(self.classify(data))
         self.assertIsNone(self.classify([j for j in data if j["name"] != "prepare"]))
 
@@ -84,13 +86,24 @@ class Classification(unittest.TestCase):
         data[1]["steps"] = [dict(name="Setup", conclusion="cancelled")]
         self.assertIsNone(self.classify(data))
 
-    def test_other_job_failed_or_missing_native_smoke(self):
-        data = jobs()
-        data[0]["conclusion"] = "failure"
-        self.assertIsNone(self.classify(data))
-        data = jobs()
-        data[0]["steps"] = []
-        self.assertIsNone(self.classify(data))
+    def test_other_job_failed_or_missing_native_evidence(self):
+        for index in (0, 2):  # Both Linux architectures must pass.
+            with self.subTest(index=index):
+                data = jobs()
+                data[index]["conclusion"] = "failure"
+                self.assertIsNone(self.classify(data))
+                for step in BUILD + ["Upload native validation"]:
+                    data = jobs()
+                    data[index]["steps"] = [
+                        s for s in data[index]["steps"] if s["name"] != step]
+                    self.assertIsNone(self.classify(data))
+
+    def test_legacy_or_incomplete_linux_matrix_is_not_retried(self):
+        for bump in (True, False):
+            with self.subTest(bump=bump):
+                self.assertIsNone(self.classify(
+                    [j for j in jobs(bump) if "ubuntu-24.04-arm" not in j["name"]],
+                    bump=bump))
 
     def test_partial_retry_uses_last_job_for_each_platform(self):
         data = jobs()
@@ -101,10 +114,15 @@ class Classification(unittest.TestCase):
 
     def test_false_green_aggregate_missing_mac_artifact(self):
         data = jobs()
-        data[-1] = job("merge", 14, "failure", steps=["Download Linux validation"])
+        data[-1] = job("merge", 14, "failure", steps=["Download Linux validation",
+                                                     "Download ARM64 Linux validation"])
         data[-1]["steps"] += [dict(name="Download macOS validation", conclusion="failure"),
                             dict(name="Merge only the tested commit", conclusion="skipped")]
         self.assertEqual(self.classify(data), 12)
+        # Missing ARM64 Linux evidence is not a macOS-only failure.
+        arm_download = data[-1]["steps"].pop(1)
+        self.assertIsNone(self.classify(data))
+        data[-1]["steps"].insert(1, arm_download)
         data[-1]["steps"][-1]["conclusion"] = "failure"
         self.assertIsNone(self.classify(data))
 

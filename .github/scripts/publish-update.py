@@ -57,8 +57,10 @@ def check_refs(base, head):
 
 
 def publish(base, head, tree, validation):
-    for platform in ("linux", "macos"):
-        require((validation / platform / "validated-sha").read_text().strip() == head,
+    for platform in ("linux", "linux-arm64", "macos"):
+        evidence = validation / platform / "validated-sha"
+        require(evidence.is_file(), f"{platform} validation is missing")
+        require(evidence.read_text().strip() == head,
                 f"{platform} validation is stale")
     check_commit(base, head, tree)
     check_refs(base, head)
