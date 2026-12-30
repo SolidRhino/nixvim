@@ -1,45 +1,21 @@
 # Nixvim
 
-A personal, fully declarative Neovim configuration built with [Nixvim](https://github.com/nix-community/nixvim), [Nix Flakes](https://nixos.wiki/wiki/Flakes), and nixpkgs-unstable. One configuration for Apple Silicon macOS and Linux, with pinned dependencies, modern language tooling, and a keyboard-driven workflow.
+Declarative Neovim configuration built with [Nixvim](https://github.com/nix-community/nixvim), using pinned Nix flake inputs for Apple Silicon macOS and Linux.
 
 [![Validate Nix Flake](https://github.com/SolidRhino/nixvim/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/SolidRhino/nixvim/actions/workflows/check.yml)
 
 ![Nixvim with Catppuccin Frappé, Telescope file search, and a live Nix configuration preview](docs/screenshots/nixvim.png)
 
-## Features
-
-- **Catppuccin Frappé** by default, with a choice of Base16 color schemes.
-- **Readability:** clearer current-line and selection highlights, high-contrast comments and line numbers, and an absolute current line number alongside relative motions.
-- **Completion:** Blink.cmp, LuaSnip, LSP, filesystem paths, buffer words, Git and optional Copilot.
-- **Navigation:** Telescope, mini.files, Grapple, Bufferline and smart splits. Snacks Input handles text prompts (session-only history); Telescope handles selection.
-- **Editing:** Treesitter, text objects, folding, persistent undo, native commenting and mini.surround.
-- **Code intelligence:** native Neovim LSP, Trouble diagnostics, Conform formatting, nvim-lint and LazyGit.
-- **Spelling:** Dutch and English dictionaries for Markdown and TeX, including offline Dutch spelling files.
-- **AI (optional):** GitHub Copilot and CodeCompanion; disabled by default. Local grammar and fluency suggestions through Refine on macOS, if the app is installed.
-- **Reproducible:** packages, plugins, and language servers are pinned in `flake.lock`. Updates are tested before automatic merging.
-
 ## Quick start
 
-### Requirements
-
-- Nix with flakes and the `nix-command` experimental feature enabled.
-- A terminal capable of true color; a [Nerd Font](https://www.nerdfonts.com/) is recommended for the icons.
-
-Supported platforms: `aarch64-darwin` (Apple Silicon), `x86_64-linux`, and `aarch64-linux`.
-
-Try it without cloning or installing it into your profile:
+Requires Nix with `nix-command` and `flakes` enabled, a true-color terminal and preferably a [Nerd Font](https://www.nerdfonts.com/). Supported systems: `aarch64-darwin`, `aarch64-linux` and `x86_64-linux`.
 
 ```sh
 nix run github:SolidRhino/nixvim -- .
-```
-
-Open a specific file:
-
-```sh
 nix run github:SolidRhino/nixvim -- path/to/file
 ```
 
-### Clone and customize
+To customize and test locally:
 
 ```sh
 git clone https://github.com/SolidRhino/nixvim.git
@@ -47,144 +23,101 @@ cd nixvim
 nix run . -- flake.nix
 ```
 
-Build the editor without installing it:
+Optional standalone installation: `nix profile install github:SolidRhino/nixvim`. Use `nix profile upgrade <name>` to update, or `nix profile remove <name>` to uninstall (find the name with `nix profile list`). If another Neovim package is installed, prefer `nix run` to avoid a binary name conflict.
 
-```sh
-nix build .#default
-./result/bin/nvim
+### Declarative installation
+
+Add to the consuming flake's inputs and pass `inputs` to the appropriate module:
+
+```nix
+inputs.nixvim.url = "github:SolidRhino/nixvim";
 ```
 
-Optionally install the flake into your user Nix profile:
+In Home Manager (also on macOS):
 
-```sh
-nix profile install github:SolidRhino/nixvim
+```nix
+{ inputs, pkgs, ... }:
+{
+  home.packages = [ inputs.nixvim.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+}
 ```
 
-If you already have another Neovim package in your profile, use `nix run` instead to avoid a binary name conflict. To remove an installed profile entry, use `nix profile list` and `nix profile remove <name>`.
+For NixOS or nix-darwin system-wide installation, use `environment.systemPackages` instead. The package already provides `nvim`; do not install another Neovim alongside it. Update the consuming flake's lockfile to advance its pinned version. See [Nixvim's standalone documentation](https://nix-community.github.io/nixvim/modules/standalone.html) for extending the package with `nixvimExtend`.
 
-## Language support
+## Features
 
-| Language / ecosystem | Language server | Formatting and linting |
-| --- | --- | --- |
-| Nix | nixd | nixfmt, statix, deadnix |
-| JavaScript, TypeScript, React | ts_ls | Prettierd / Prettier |
-| Svelte | Svelte LSP, ts_ls | Prettierd / Prettier |
-| HTML, CSS, Tailwind CSS | HTML, CSS, Tailwind CSS LSP | Prettierd / Prettier |
-| PHP / Laravel / Blade | Intelephense | Composer-local Pint, Blade Formatter |
-| Python | Pyright | Ruff |
-| Go | gopls | LSP formatting |
-| Lua | lua_ls | StyLua |
-| Docker / Compose | Dockerfile and Compose language servers | Hadolint, yamllint |
-| YAML / JSON | yamlls, jsonls, SchemaStore | yamlfmt, yamllint, Prettier |
-| Shell | bashls | shfmt, ShellCheck |
-| Markdown / TeX | Marksman (Markdown) | Prettier (Markdown), Dutch and English spelling |
-| Terraform / HCL | terraformls | hclfmt / Terragrunt formatter |
-| Liquidsoap | Treesitter highlighting | Project-provided liquidsoap-prettier |
+- **Readable UI:** Catppuccin Frappé by default, alternative Base16 palettes, high-contrast comments, selections and line numbers. The current line shows its absolute number; surrounding lines show relative numbers.
+- **Completion and navigation:** Blink.cmp, LuaSnip, LSP, Telescope, mini.files, Grapple, Bufferline and smart splits. Snacks handles text prompts with session-only history; Telescope handles selection.
+- **Editing:** Treesitter, text objects, folding, persistent undo, native commenting, mini.surround, formatting and diagnostics.
+- **Git:** LazyGit, inline blame and mini.diff gutter indicators.
+- **Languages:** Nix, JavaScript/TypeScript, React, Svelte, HTML/CSS/Tailwind, PHP/Laravel/Blade, Python, Go, Lua, Docker/Compose, YAML/JSON, shell, Markdown, TeX, Terraform/HCL and Liquidsoap. Dutch and English spellchecking in Markdown and TeX, including offline Dutch dictionaries.
+- **Optional AI:** GitHub Copilot and CodeCompanion (disabled by default); local Refine grammar suggestions on macOS when installed.
 
-Language servers are supplied as fallbacks on `PATH`, so tools provided by `direnv`, `devenv`, or a project shell can take precedence. Conform is the single formatting entry point and prefers project-local Prettier and Pint.
+Language servers fall back to pinned packages on `PATH`, letting `direnv`, `devenv` and project shells provide their own versions. Formatting uses Conform; linting uses nvim-lint. See the [language servers](config/plug/lsp/lsp.nix), [formatters](config/plug/lsp/conform.nix) and [linters](config/plug/lsp/lint.nix) for the exact tools. Intelephense is the only explicitly allowed unfree Nix package.
 
-**Project-specific setup:**
+Project-specific tools: install Laravel Pint with Composer (usually `vendor/bin/pint`, not nixpkgs' unrelated `pint`), the Svelte Prettier plugin and `typescript-svelte-plugin` if needed, or `liquidsoap-prettier` for Liquidsoap.
 
-- For Svelte, install the project's preferred Svelte Prettier plugin and, when needed, `typescript-svelte-plugin` for cross-file type information.
-- For Laravel, install Pint with Composer in the project (usually `vendor/bin/pint`). The unrelated nixpkgs package named `pint` is not used.
-- Intelephense is the only explicitly allowed unfree Nix package.
+## Everyday shortcuts
 
-## Keybindings
-
-The leader key is **Space**. Mini.clue displays available key sequences; use `<leader>sk` to search the complete mapping list.
+Space is the leader key. Mini.clue displays available key sequences; `<leader>sk` searches the full mapping list.
 
 | Shortcut | Action |
 | --- | --- |
-| `<leader><Space>` | Find project files |
-| `<leader>fr` | Search project text |
-| `<leader>ff` | Find files from the current file's directory |
-| `<leader>fg` | Recently opened files |
-| `<C-p>` | Find Git-tracked files |
-| `-` / `_` | Open mini.files at the current file / working directory |
+| `<leader><Space>` / `<leader>fr` | Find project files / search project text |
+| `<leader>ff` / `<leader>fg` / `<C-p>` | Find files from current file's directory / recent files / Git-tracked files |
+| `-` / `_` | Open file browser at current file / working directory |
 | `<leader>gg` | Open LazyGit |
-| `<leader>cf` | Format current file or selected range |
-| `gd` / `gr` | Go to definition / references |
-| `K` | Hover documentation |
+| `<leader>cf` | Format current file or selection |
+| `gd` / `gr` / `K` | Definition / references / hover documentation |
 | `<leader>cr` / `<leader>ca` | Rename symbol / code action |
-| `<leader>cw` | Document symbols / outline |
-| `<leader>cx` / `<leader>cX` | Workspace / buffer diagnostics |
+| `<leader>cw` / `<leader>cx` / `<leader>cX` | Symbols / workspace diagnostics / buffer diagnostics |
 | `[d` / `]d` | Previous / next diagnostic |
-| `<leader>df` / `<leader>dF` | Peek definition |
-| `<leader>xa` / `<leader>xA` | Swap next / previous parameter |
 | `<Tab>` / `<S-Tab>` | Cycle buffers (normal mode) / completion (insert mode) |
-| `<C-h/j/k/l>` | Navigate between splits |
-| `gc` / `gcc` | Native Neovim commenting |
-| `[s` / `]s` | Previous / next misspelled word |
-| `z=` | Spelling suggestions |
-| `<leader>ch` | Toggle checkbox in an Obsidian note |
+| `<C-h/j/k/l>` | Navigate splits |
+| `gc` / `gcc` | Toggle comments |
+| `[s` / `]s` / `z=` | Previous / next misspelling / spelling suggestions |
 
-## Personalizing the editor
+## Configuration
 
-The main entry point is [`config/default.nix`](config/default.nix). Set the desired theme or enable an AI assistant inside its existing `config` block:
+Edit [`config/default.nix`](config/default.nix) to change `config.theme` (`"catppuccin-frappe"` by default) or `config.assistant` (`"none"`, `"copilot"`, `"codecompanion"`, `"both"`). Keep its existing `extraConfigLua` settings. Copilot requires sign-in; CodeCompanion uses Anthropic when enabled. Supply credentials through the environment or a secret manager, never Git.
 
-```nix
-config = {
-  theme = "catppuccin-frappe";
-  assistant = "none";
-  # "copilot", "codecompanion", and "both" are also available.
-  # Keep the existing extraConfigLua settings here.
-};
-```
-
-Copilot requires its own sign-in. CodeCompanion uses Anthropic when enabled; provide its API key through your environment (for example via your existing secret manager). Do not commit credentials.
+| Location | Purpose |
+| --- | --- |
+| [`flake.nix`](flake.nix), [`flake.lock`](flake.lock) | Supported systems, package, dependencies and checks |
+| [`config/`](config/) | Editor options, imports, mappings, highlights and filetype behavior |
+| [`config/colors/`](config/colors/) | Base16 color palettes |
+| [`config/plug/`](config/plug/) | Plugin modules grouped by purpose |
+| [`tests/`](tests/) | Headless editor and workflow policy tests |
 
 ### Refine (optional, macOS only)
 
-[Refine.nvim](https://github.com/refine-sh/refine.nvim) is bundled as an optional plugin on macOS. It activates at Neovim startup only when the Refine app is installed (in Applications, your user Applications folder, or discoverable through Spotlight). Linux and Macs without Refine do not load the plugin or its mappings. There is no separate Nix profile, automatic app installation, or model download. The plugin source is pinned to a published stable release in `flake.lock`; the daily update workflow selects GitHub’s latest stable release, never `main` or prereleases.
+Install [Refine](https://refine.sh/) separately (macOS 14+, Refine 1.35+), for example with `brew install --cask refine`, configure a local model and restart Neovim. The pinned [Refine.nvim](https://github.com/refine-sh/refine.nvim) plugin loads only if the macOS app is detected at startup. It is not loaded on Linux and does not automatically install the app, download models or launch Refine. Supported prose checks require Refine to be running; terminal focus requirements apply.
 
-Install Refine separately (macOS 14+, Refine 1.35+), for example with `brew install --cask refine`, set up a local model in the app, and restart Neovim. The plugin checks supported prose buffers while Refine is running; terminal focus requirements apply. Use `:RefineStatus` or `:checkhealth refine` for troubleshooting.
-
-| Shortcut | Action |
-| --- | --- |
-| `<leader>Rc` | Check buffer or visual selection |
-| `<leader>Rs` | Show suggestion |
-| `<leader>Ra` | Apply suggestion |
-| `[r` / `]r` | Previous / next suggestion |
-
-Configuration layout:
-
-```text
-flake.nix              # Packages, supported systems and checks
-flake.lock             # Pinned dependency versions
-config/
-  default.nix          # Imports, theme and assistant options
-  sets.nix             # Editor behavior and platform clipboard
-  keys.nix             # General keybindings
-  autocommands.nix     # Filetype behavior and spelling
-  colors/              # Base16 palettes
-  plug/
-    completion/        # Completion and AI
-    lsp/               # Language servers, formatting and linting
-    git/               # Git tools
-    mini/              # mini.nvim modules
-    treesitter/        # Parsers and text objects
-    ui/                # Navigation and interface
-    utils/             # Editing utilities
-tests/smoke.lua        # Actual wrapped-editor runtime test
-```
+Use `<leader>Rc` to check a buffer or selection, `<leader>Rs` to show a suggestion, `<leader>Ra` to apply it, and `[r` / `]r` to navigate suggestions. Troubleshoot with `:RefineStatus` or `:checkhealth refine`.
 
 ## Maintenance
 
-Format the Nix configuration and evaluate every supported platform:
-
 ```sh
 nix fmt
-nix flake check --all-systems --no-build
-nix flake check
+nix flake check --all-systems --no-build --no-update-lock-file
+nix flake check --no-update-lock-file
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+
+# Build and test the actual editor with isolated user state.
+nvim_path=$(nix build .#default --no-update-lock-file --no-link --print-out-paths)
+state=$(mktemp -d)
+mkdir -p "$state/home/Documents"
+HOME="$state/home" XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data" \
+  XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache" \
+  "$nvim_path/bin/nvim" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
 ```
 
-Build and run the headless smoke test:
+Run the shell snippet in a POSIX-compatible shell, such as Bash. See [AGENTS.md](AGENTS.md) for change-specific validation and CI invariants.
 
-```sh
-nix build .#default
-./result/bin/nvim --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
-```
+The [validation workflow](.github/workflows/check.yml) builds and smoke-tests the editor natively on all three supported systems. The [daily update workflow](.github/workflows/update.yml) proposes lockfile updates and selects the latest stable Refine release, never its main branch or prereleases. Only the exact validated PR commit can be fast-forwarded to main. The [hourly retry workflow](.github/workflows/retry-macos.yml) retries confirmed runner-capacity failures, not real build errors (up to three retries). [Dependabot](.github/dependabot.yml) checks GitHub Actions updates weekly.
 
-The daily [lockfile update workflow](.github/workflows/update.yml) opens a pull request when inputs change, including when a new stable Refine release is published. It runs the same native x86_64 Linux, ARM64 Linux and Apple Silicon macOS builds and Neovim runtime checks as ordinary PRs. Only the exact PR commit and tree with all three native build attestations are automatically published. Preparation runs with read-only permissions. An atomic, non-force fast-forward push advances main to the tested single commit and deletes the update branch only if it still points at that commit. GitHub detects the PR commit on main as an indirect merge; a changed base, changed head, or failed check leaves the PR for a fresh update or manual review. No untested squash or rebase is performed. Keep main protected against force-pushes and deletion: together with the single-parent check this makes a concurrent base change fail closed. If the server refuses an atomic push, automatic publication fails rather than falling back to separate pushes. The [hourly retry workflow](.github/workflows/retry-macos.yml) retries a macOS job only when GitHub explicitly reports that the runner was not acquired, both Linux builds passed, the target is still current, and at least an hour has passed. It makes at most three retries per run, and skips manual cancellations, real build failures and unknown errors. Ordinary main and same-repository PR checks also qualify; automated updates are merged only by the original update workflow.
+## Credits and contributions
 
-Built with [Nixvim](https://nix-community.github.io/nixvim/) and the open-source Neovim ecosystem.
+Based on [Elyth's Nixvim configuration](https://github.com/elythh/nixvim); thanks to [yavko](https://github.com/yavko) for the original logo and the [Nixvim](https://nix-community.github.io/nixvim/) contributors. This repository does not currently declare a license; upstream components retain their own licenses. For reuse, verify applicable permissions rather than assuming a public repository grants a license.
+
+For contributions, open a focused issue or pull request and follow [AGENTS.md](AGENTS.md).
