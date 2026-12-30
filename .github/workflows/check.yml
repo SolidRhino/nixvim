@@ -2,9 +2,21 @@ name: Validate Nix Flake
 
 on:
   workflow_dispatch:
+  # Native checks are not required merge statuses. Keep these exclusions
+  # limited to documentation; workflow, lockfile, Nix and test changes still build.
   push:
     branches: [main]
+    paths-ignore:
+      - README.md
+      - AGENTS.md
+      - .github/README.md
+      - "docs/**"
   pull_request:
+    paths-ignore:
+      - README.md
+      - AGENTS.md
+      - .github/README.md
+      - "docs/**"
   workflow_call:
     inputs:
       ref:
