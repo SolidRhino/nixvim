@@ -66,7 +66,7 @@ If you add a new configuration file, remember to add it to the
   - **[alpha](../config/plug/ui/alpha.nix):** Dashboard
   - **[btw](../config/plug/ui/btw.nix):** Writes a small message as startup screen
   - **[bufferline](../config/plug/ui/bufferline.nix):** VSCode like line for buffers -> replaced by mini.tabline
-  - **[dressing](../config/plug/ui/dressing.nix):** Better vim ui interfaces
+  - **[snacks](../config/plug/ui/snacks.nix):** Input prompts (Telescope handles selection)
   - **[noice](../config/plug/ui/noice.nix):** Better nvim UI
   - **[nvim-notify](../config/plug/ui/nvim-notify.nix):** Notification manager
   - **[precognition](../config/plug/ui/precognition.nix):** Show inline navigation hint
