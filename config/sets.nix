@@ -1,5 +1,8 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
+  # Private startup returns before normal options or plugin configuration.
+  extraConfigLuaPre = lib.mkBefore (builtins.readFile ./privacy.lua);
+
   performance = {
     byteCompileLua = {
       enable = true;

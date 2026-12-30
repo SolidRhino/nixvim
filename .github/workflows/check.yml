@@ -109,6 +109,10 @@ jobs:
         if [[ "$RUNNER_OS" == "macOS" ]]; then expected=1; fi
         NIXVIM_EXPECT_REFINE="$expected" "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
 
+    - name: Run private editing regression
+      shell: bash
+      run: bash tests/privacy.sh "$NVIM_PATH"
+
     # A reusable lockfile check must prove the exact candidate, not merely
     # rely on the aggregate matrix result (a hosted runner may never start).
     - name: Record validated native commit

@@ -89,6 +89,22 @@ Edit [`config/default.nix`](config/default.nix) to change `config.theme` (`"catp
 | [`config/plug/`](config/plug/) | Plugin modules grouped by purpose |
 | [`tests/`](tests/) | Headless editor and workflow policy tests |
 
+### Private editing
+
+Neovim automatically uses a separate, plugin-free startup mode when any file passed on the command line has a recognized sensitive name: `.env`, `.env.*`, `*.env`, `*.env.*`, standard SSH private key names, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.agekey`, or `age/keys.txt` (including sensitive names along symlink chains; unresolved or looping links also select private mode). Open an arbitrary sensitive file explicitly in private mode:
+
+```sh
+nvim .env
+NIXVIM_PRIVATE=1 nvim sensitive.yaml
+SOPS_EDITOR='env NIXVIM_PRIVATE=1 nvim' sops edit secrets.yaml
+```
+
+For permanent SOPS integration, set `SOPS_EDITOR` to `env NIXVIM_PRIVATE=1 nvim` in your environment; SOPS uses arbitrary decrypted temporary filenames, so filename matching alone is not sufficient. Normal `EDITOR` and `VISUAL` can remain `nvim`.
+
+Private mode disables persistent undo, swap, backup files, ShaDa (including registers and history), command/search history, system clipboard integration, modelines, project configuration and all third-party plugins before reading files. Normal in-memory undo remains available. The statusline shows `[Private]`. Direct reads, `:saveas`, writes and appends to recognized sensitive paths from an already running normal editor are refused; exit and open the file in a fresh private process instead. A buffer-only rename (`:file`) may still change its displayed name, but a subsequent disk write to the sensitive destination is refused. Normal files opened in normal processes retain their usual configuration and persistent undo.
+
+Use private mode **before** reading, previewing, searching or entering secrets, especially for files with arbitrary names and decrypted text. Data already entered in a normal editor cannot be retroactively protected. This is not a sandbox: external commands, normal-process plugin previews, manually requested exports, terminal scrollback and OS-level backups/swap are outside its scope. It does not erase existing undo, session or history files from earlier editor versions.
+
 ### Refine (optional, macOS only)
 
 Install [Refine](https://refine.sh/) separately (macOS 14+, Refine 1.35+), for example with `brew install --cask refine`, configure a local model and restart Neovim. The pinned [Refine.nvim](https://github.com/refine-sh/refine.nvim) plugin loads only if the macOS app is detected at startup. It is not loaded on Linux and does not automatically install the app, download models or launch Refine. Supported prose checks require Refine to be running; terminal focus requirements apply.
@@ -110,6 +126,7 @@ mkdir -p "$state/home/Documents"
 HOME="$state/home" XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data" \
   XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache" \
   "$nvim_path/bin/nvim" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+bash tests/privacy.sh "$nvim_path/bin/nvim"
 ```
 
 Run the shell snippet in a POSIX-compatible shell, such as Bash. See [AGENTS.md](AGENTS.md) for change-specific validation and CI invariants.
