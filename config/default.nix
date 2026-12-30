@@ -69,7 +69,7 @@
   ];
   options = {
     theme = lib.mkOption {
-      default = lib.mkDefault "paradise";
+      default = "catppuccin-frappe";
       type = lib.types.enum [
         "aquarium"
         "catppuccin-frappe"
@@ -99,8 +99,6 @@
     };
   };
   config = {
-    # The base16 theme to use, if you want to use another theme, change it in colorscheme.nix
-    theme = "catppuccin-frappe";
     extraConfigLua = ''
       _G.theme = "${config.theme}"
     '';

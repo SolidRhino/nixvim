@@ -42,7 +42,7 @@ In Home Manager (also on macOS):
 }
 ```
 
-For NixOS or nix-darwin system-wide installation, use `environment.systemPackages` instead. The package already provides `nvim`; do not install another Neovim alongside it. Update the consuming flake's lockfile to advance its pinned version. See [Nixvim's standalone documentation](https://nix-community.github.io/nixvim/modules/standalone.html) for extending the package with `nixvimExtend`.
+For NixOS or nix-darwin system-wide installation, use `environment.systemPackages` instead. The package already provides `nvim`; do not install another Neovim alongside it. Update the consuming flake's lockfile to advance its pinned version. The standalone package can be customized with its `extend` method (see [Configuration](#configuration)).
 
 ## Features
 
@@ -79,7 +79,17 @@ Space is the leader key. Mini.clue displays available key sequences; `<leader>sk
 
 ## Configuration
 
-Edit [`config/default.nix`](config/default.nix) to change `config.theme` (`"catppuccin-frappe"` by default) or `config.assistant` (`"none"`, `"copilot"`, `"codecompanion"`, `"both"`). Keep its existing `extraConfigLua` settings. Copilot requires sign-in; CodeCompanion uses Anthropic when enabled. Supply credentials through the environment or a secret manager, never Git.
+The default theme is `"catppuccin-frappe"`. Supported alternative themes are listed in [`config/default.nix`](config/default.nix). Override the theme from a consuming flake without modifying this repository:
+
+```nix
+home.packages = [
+  (inputs.nixvim.packages.${pkgs.stdenv.hostPlatform.system}.default.extend {
+    theme = "catppuccin-latte";
+  })
+];
+```
+
+The `assistant` option can also be set in `extend` (`"none"`, `"copilot"`, `"codecompanion"`, `"both"`). Copilot requires sign-in; CodeCompanion uses Anthropic when enabled. Supply credentials through the environment or a secret manager, never Git.
 
 | Location | Purpose |
 | --- | --- |
