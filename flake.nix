@@ -65,6 +65,7 @@
           };
 
           checks = {
+            theme-override = import ./tests/theme.nix { inherit pkgs nvim; };
             pre-commit-check = pre-commit-hooks.lib.${system}.run {
               src = ./.;
               hooks = {

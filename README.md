@@ -42,7 +42,7 @@ In Home Manager (also on macOS):
 }
 ```
 
-For NixOS or nix-darwin system-wide installation, use `environment.systemPackages` instead. The package already provides `nvim`; do not install another Neovim alongside it. Update the consuming flake's lockfile to advance its pinned version. See [Nixvim's standalone documentation](https://nix-community.github.io/nixvim/modules/standalone.html) for extending the package with `nixvimExtend`.
+For NixOS or nix-darwin system-wide installation, use `environment.systemPackages` instead. The package already provides `nvim`; do not install another Neovim alongside it. Update the consuming flake's lockfile to advance its pinned version. The standalone package can be customized with its `extend` method (see [Configuration](#configuration)).
 
 ## Features
 
@@ -79,7 +79,17 @@ Space is the leader key. Mini.clue displays available key sequences; `<leader>sk
 
 ## Configuration
 
-Edit [`config/default.nix`](config/default.nix) to change `config.theme` (`"catppuccin-frappe"` by default) or `config.assistant` (`"none"`, `"copilot"`, `"codecompanion"`, `"both"`). Keep its existing `extraConfigLua` settings. Copilot requires sign-in; CodeCompanion uses Anthropic when enabled. Supply credentials through the environment or a secret manager, never Git.
+The default theme is `"catppuccin-frappe"`. Supported alternative themes are listed in [`config/default.nix`](config/default.nix). Override the theme from a consuming flake without modifying this repository:
+
+```nix
+home.packages = [
+  (inputs.nixvim.packages.${pkgs.stdenv.hostPlatform.system}.default.extend {
+    theme = "catppuccin-latte";
+  })
+];
+```
+
+The `assistant` option can also be set in `extend` (`"none"`, `"copilot"`, `"codecompanion"`, `"both"`). Copilot requires sign-in; CodeCompanion uses Anthropic when enabled. Supply credentials through the environment or a secret manager, never Git.
 
 | Location | Purpose |
 | --- | --- |
@@ -88,6 +98,22 @@ Edit [`config/default.nix`](config/default.nix) to change `config.theme` (`"catp
 | [`config/colors/`](config/colors/) | Base16 color palettes |
 | [`config/plug/`](config/plug/) | Plugin modules grouped by purpose |
 | [`tests/`](tests/) | Headless editor and workflow policy tests |
+
+### Private editing
+
+Neovim automatically uses a separate, plugin-free startup mode when any file passed on the command line has a recognized sensitive name: `.env`, `.env.*`, `*.env`, `*.env.*`, standard SSH private key names, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.agekey`, or `age/keys.txt` (including sensitive names along symlink chains; unresolved or looping links also select private mode). Open an arbitrary sensitive file explicitly in private mode:
+
+```sh
+nvim .env
+NIXVIM_PRIVATE=1 nvim sensitive.yaml
+SOPS_EDITOR='env NIXVIM_PRIVATE=1 nvim' sops edit secrets.yaml
+```
+
+For permanent SOPS integration, set `SOPS_EDITOR` to `env NIXVIM_PRIVATE=1 nvim` in your environment; SOPS uses arbitrary decrypted temporary filenames, so filename matching alone is not sufficient. Normal `EDITOR` and `VISUAL` can remain `nvim`.
+
+Private mode disables persistent undo, swap, backup files, ShaDa (including registers and history), command/search history, system clipboard integration, modelines, project configuration and all third-party plugins before reading files. Normal in-memory undo remains available. The statusline shows `[Private]`. Direct reads, `:saveas`, writes and appends to recognized sensitive paths from an already running normal editor are refused; exit and open the file in a fresh private process instead. A buffer-only rename (`:file`) may still change its displayed name, but a subsequent disk write to the sensitive destination is refused. Normal files opened in normal processes retain their usual configuration and persistent undo.
+
+Use private mode **before** reading, previewing, searching or entering secrets, especially for files with arbitrary names and decrypted text. Data already entered in a normal editor cannot be retroactively protected. This is not a sandbox: external commands, normal-process plugin previews, manually requested exports, terminal scrollback and OS-level backups/swap are outside its scope. It does not erase existing undo, session or history files from earlier editor versions.
 
 ### Obsidian (optional vault)
 
@@ -119,11 +145,12 @@ mkdir -p "$state/home/Documents"
 HOME="$state/home" XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data" \
   XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache" \
   "$nvim_path/bin/nvim" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+bash tests/privacy.sh "$nvim_path/bin/nvim"
 ```
 
 Run the shell snippet in a POSIX-compatible shell, such as Bash. See [AGENTS.md](AGENTS.md) for change-specific validation and CI invariants.
 
-The [validation workflow](.github/workflows/check.yml) builds and smoke-tests the editor natively on all three supported systems. The [daily update workflow](.github/workflows/update.yml) proposes lockfile updates and selects the latest stable Refine release, never its main branch or prereleases. Only the exact validated PR commit can be fast-forwarded to main. The [hourly retry workflow](.github/workflows/retry-macos.yml) retries confirmed runner-capacity failures, not real build errors (up to three retries). [Dependabot](.github/dependabot.yml) checks GitHub Actions updates weekly.
+The [validation workflow](.github/workflows/check.yml) builds and smoke-tests the editor natively on all three supported systems. The [daily update workflow](.github/workflows/update.yml) proposes lockfile updates and advances to the latest stable Refine release, never its main branch, prereleases or an older version. Only the exact validated PR commit can be fast-forwarded to main. The [hourly retry workflow](.github/workflows/retry-macos.yml) retries confirmed runner-capacity failures, not real build errors (up to three retries). [Dependabot](.github/dependabot.yml) checks GitHub Actions updates weekly.
 
 ## Credits and contributions
 

@@ -27,6 +27,13 @@ on:
 permissions:
   contents: read
 
+# Supersede obsolete pushes/PR checks for the same ref. A reusable exact
+# candidate and each manual run or rerun have independent identities, so a newer
+# ordinary check cannot cancel or replace their native evidence.
+concurrency:
+  group: nixvim-validate-${{ inputs.ref == '' && github.run_attempt == '1' && (github.event_name == 'push' || github.event_name == 'pull_request') && format('{0}-{1}', github.event_name, github.ref) || format('run-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ inputs.ref == '' && github.run_attempt == '1' && (github.event_name == 'push' || github.event_name == 'pull_request') }}
+
 jobs:
   check-flake:
     # Keep these job names stable for the macOS retry selector.
@@ -118,6 +125,10 @@ jobs:
         expected=0
         if [[ "$RUNNER_OS" == "macOS" ]]; then expected=1; fi
         NIXVIM_EXPECT_REFINE="$expected" "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
+
+    - name: Run private editing regression
+      shell: bash
+      run: bash tests/privacy.sh "$NVIM_PATH"
 
     # A reusable lockfile check must prove the exact candidate, not merely
     # rely on the aggregate matrix result (a hosted runner may never start).
