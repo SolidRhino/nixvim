@@ -308,25 +308,15 @@
   ];
   extraConfigLua = ''
     function ToggleLineNumber()
-    if vim.wo.number then
-      vim.wo.number = false
-    else
-      vim.wo.number = true
-        vim.wo.relativenumber = false
-        end
-        end
+      vim.wo.number = not vim.wo.number
+    end
 
-        function ToggleRelativeLineNumber()
-        if vim.wo.relativenumber then
-          vim.wo.relativenumber = false
-        else
-          vim.wo.relativenumber = true
-            vim.wo.number = false
-            end
-            end
+    function ToggleRelativeLineNumber()
+      vim.wo.relativenumber = not vim.wo.relativenumber
+    end
 
-            function ToggleWrap()
-            vim.wo.wrap = not vim.wo.wrap
-            end
+    function ToggleWrap()
+      vim.wo.wrap = not vim.wo.wrap
+    end
   '';
 }

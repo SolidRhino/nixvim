@@ -49,9 +49,24 @@ local function check_readability()
   assert(hl("BlinkCmpMenuSelection").underline, "Blink selection lacks a text cue")
 end
 
+-- Each mapping must change only its own window-local number option.
+local function check_line_number_toggle(key, number, relativenumber)
+  assert(vim.wo.number and vim.wo.relativenumber, "Expected combined numbering before " .. key)
+  local function toggle()
+    vim.api.nvim_feedkeys(vim.g.mapleader .. key, "mx", false)
+  end
+  toggle()
+  assert(vim.wo.number == number and vim.wo.relativenumber == relativenumber,
+    key .. " changed the wrong numbering option")
+  toggle()
+  assert(vim.wo.number and vim.wo.relativenumber, key .. " did not restore combined numbering")
+end
+
 local function check()
   assert(vim.v.errmsg == "", "Startup error: " .. vim.v.errmsg)
   check_readability()
+  check_line_number_toggle("ul", false, true)
+  check_line_number_toggle("uL", true, false)
   -- mini.files must still own intentional directory edits on both 0.12 and
   -- 0.13; merely clearing the startup error would miss a broken explorer.
   local directory = vim.fn.tempname()
