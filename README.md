@@ -115,6 +115,10 @@ Private mode disables persistent undo, swap, backup files, ShaDa (including regi
 
 Use private mode **before** reading, previewing, searching or entering secrets, especially for files with arbitrary names and decrypted text. Data already entered in a normal editor cannot be retroactively protected. This is not a sandbox: external commands, normal-process plugin previews, manually requested exports, terminal scrollback and OS-level backups/swap are outside its scope. It does not erase existing undo, session or history files from earlier editor versions.
 
+### Obsidian (optional vault)
+
+Obsidian note commands and checkbox mappings are enabled when the configured vault directory exists. The default is `~/Documents`; set the `NIXVIM_OBSIDIAN_VAULT` environment variable to an existing absolute or home-relative directory (for example, `~/Notes`) before starting Neovim to use a different vault. An empty value disables the integration. A missing directory is left untouched, and normal Markdown editing and spellchecking remain available.
+
 ### Refine (optional, macOS only)
 
 Install [Refine](https://refine.sh/) separately (macOS 14+, Refine 1.35+), for example with `brew install --cask refine`, configure a local model and restart Neovim. The pinned [Refine.nvim](https://github.com/refine-sh/refine.nvim) plugin loads only if the macOS app is detected at startup. It is not loaded on Linux and does not automatically install the app, download models or launch Refine. Supported prose checks require Refine to be running; terminal focus requirements apply.
@@ -132,6 +136,11 @@ python3 -B -m unittest discover -s tests -p 'test_*.py'
 # Build and test the actual editor with isolated user state.
 nvim_path=$(nix build .#default --no-update-lock-file --no-link --print-out-paths)
 state=$(mktemp -d)
+mkdir -p "$state/home"
+unset NIXVIM_OBSIDIAN_VAULT
+HOME="$state/home" XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data" \
+  XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache" NIXVIM_EXPECT_OBSIDIAN=0 \
+  "$nvim_path/bin/nvim" --headless -i NONE -n '+lua dofile("tests/obsidian.lua")' '+qa!'
 mkdir -p "$state/home/Documents"
 HOME="$state/home" XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data" \
   XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache" \

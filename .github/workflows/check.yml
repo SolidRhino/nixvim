@@ -105,7 +105,17 @@ jobs:
         export XDG_CONFIG_HOME="$state/config" XDG_DATA_HOME="$state/data"
         export XDG_STATE_HOME="$state/state" XDG_CACHE_HOME="$state/cache"
         export HOME="$state/home"
+        mkdir -p "$HOME"
+        unset NIXVIM_OBSIDIAN_VAULT
+        NIXVIM_EXPECT_OBSIDIAN=0 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/obsidian.lua")' '+qa!'
         mkdir -p "$HOME/Documents"
+        NIXVIM_EXPECT_OBSIDIAN=1 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/obsidian.lua")' '+qa!'
+        # An explicit missing or empty vault must not fall back to Documents.
+        NIXVIM_OBSIDIAN_VAULT="$HOME/missing vault" NIXVIM_EXPECT_OBSIDIAN=0 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/obsidian.lua")' '+qa!'
+        NIXVIM_OBSIDIAN_VAULT="" NIXVIM_EXPECT_OBSIDIAN=0 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/obsidian.lua")' '+qa!'
+        # An explicitly configured vault must work without falling back to Documents.
+        mkdir -p "$HOME/custom vault" "$HOME/.obsidian"
+        NIXVIM_OBSIDIAN_VAULT="$HOME/custom vault" NIXVIM_EXPECT_OBSIDIAN=1 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/obsidian.lua")' '+qa!'
         NIXVIM_EXPECT_REFINE=0 "$NVIM_PATH" --headless -i NONE -n '+lua dofile("tests/smoke.lua")' '+qa!'
 
         # A harmless fixture tests app detection, without installing/launching Refine.
