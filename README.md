@@ -131,7 +131,7 @@ bash tests/privacy.sh "$nvim_path/bin/nvim"
 
 Run the shell snippet in a POSIX-compatible shell, such as Bash. See [AGENTS.md](AGENTS.md) for change-specific validation and CI invariants.
 
-The [validation workflow](.github/workflows/check.yml) builds and smoke-tests the editor natively on all three supported systems. The [daily update workflow](.github/workflows/update.yml) proposes lockfile updates and selects the latest stable Refine release, never its main branch or prereleases. Only the exact validated PR commit can be fast-forwarded to main. The [hourly retry workflow](.github/workflows/retry-macos.yml) retries confirmed runner-capacity failures, not real build errors (up to three retries). [Dependabot](.github/dependabot.yml) checks GitHub Actions updates weekly.
+The [validation workflow](.github/workflows/check.yml) builds and smoke-tests the editor natively on all three supported systems. The [daily update workflow](.github/workflows/update.yml) proposes lockfile updates and advances to the latest stable Refine release, never its main branch, prereleases or an older version. Only the exact validated PR commit can be fast-forwarded to main. The [hourly retry workflow](.github/workflows/retry-macos.yml) retries confirmed runner-capacity failures, not real build errors (up to three retries). [Dependabot](.github/dependabot.yml) checks GitHub Actions updates weekly.
 
 ## Credits and contributions
 
