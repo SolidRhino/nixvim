@@ -33,30 +33,58 @@ jobs:
       with:
         logger: pretty
 
-    - name: Select latest stable Refine release
+    - name: Resolve and scan proposed tree
+      id: patch
       env:
         GH_TOKEN: ${{ github.token }}
       shell: bash
       run: |
-        gh api repos/refine-sh/refine.nvim/releases/latest | python3 .github/scripts/update-refine-release.py
-
-    - name: Update Lockfile
-      run: nix flake update
-
-    - name: Capture proposed tree
-      id: patch
-      run: |
-        set -eu
+        set -euo pipefail
         test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-        git add -- flake.nix flake.lock
-        echo "base_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-        echo "tree_sha=$(git write-tree)" >> "$GITHUB_OUTPUT"
-        if git diff --cached --quiet; then
-          echo "changed=false" >> "$GITHUB_OUTPUT"
-        else
-          git diff --cached --binary > "$RUNNER_TEMP/candidate.patch"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+        git diff --quiet
+        git diff --cached --quiet
+        # Obtain the scanner and immutable rules from the trusted before-lock.
+        scanner=$(nix build --no-update-lock-file --no-write-lock-file --no-link --print-out-paths .#privacy-scan)
+
+        # Resolver and scanner diagnostics may contain sensitive metadata.
+        # Never print or upload these diagnostics, even on failure.
+        candidate_log=$(mktemp "$RUNNER_TEMP/flake-candidate.XXXXXX")
+        trap 'rm -f -- "$candidate_log"' EXIT
+        if ! {
+          gh api repos/refine-sh/refine.nvim/releases/latest | python3 .github/scripts/update-refine-release.py
+        } >"$candidate_log" 2>&1; then
+          echo "::error::Refine release selection failed."
+          exit 1
         fi
+        unset GH_TOKEN
+        if ! nix flake update >>"$candidate_log" 2>&1; then
+          echo "::error::Flake candidate resolution failed."
+          exit 1
+        fi
+
+        if ! git add -- flake.nix flake.lock >>"$candidate_log" 2>&1; then
+          echo "::error::Cannot stage flake candidate."
+          exit 1
+        fi
+        tree=$(git write-tree 2>>"$candidate_log")
+        echo "base_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+        if git diff --cached --quiet; then
+          echo "tree_sha=$tree" >> "$GITHUB_OUTPUT"
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # GITHUB_TOKEN publication does not trigger ordinary PR workflows.
+        # Scan the exact staged changes in the read-only prepare job.
+        if ! "$scanner/bin/privacy-scan" staged >>"$candidate_log" 2>&1; then
+          echo "::error::Flake candidate privacy scan failed."
+          exit 1
+        fi
+        test "$(git write-tree 2>>"$candidate_log")" = "$tree"
+        git diff --quiet 2>>"$candidate_log"
+        git diff --cached --no-ext-diff --no-textconv --binary > "$RUNNER_TEMP/candidate.patch" 2>>"$candidate_log"
+        echo "tree_sha=$tree" >> "$GITHUB_OUTPUT"
+        echo "changed=true" >> "$GITHUB_OUTPUT"
 
     - name: Upload proposed patch
       if: steps.patch.outputs.changed == 'true'
