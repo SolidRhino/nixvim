@@ -64,7 +64,7 @@ in
 
       # Telescope
       TelescopePromptBorder = {
-        fg = base01;
+        fg = base05;
         bg = base01;
       };
       TelescopePromptNormal = {
@@ -153,15 +153,15 @@ in
 
       # Noice
       NoiceCmdlinePopup = {
-        fg = base04;
+        fg = base05;
         bg = base01;
       };
       NoiceCmdlinePopupBorder = {
-        fg = base01;
+        fg = base05;
         bg = base01;
       };
       NoiceCmdlinePopupBorderSearch = {
-        fg = base01;
+        fg = base05;
         bg = base01;
       };
 

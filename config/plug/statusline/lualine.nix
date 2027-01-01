@@ -47,7 +47,7 @@ in
             __unkeyed = "mode";
             fmt.__raw = "string.lower";
             color = {
-              fg = colors.base04;
+              fg = colors.base05;
               bg = "none";
             };
             separator.left = "";
@@ -59,7 +59,7 @@ in
             __unkeyed = "branch";
             icon.__unkeyed = "";
             color = {
-              fg = colors.base04;
+              fg = colors.base05;
               bg = "none";
             };
             separator.left = "";

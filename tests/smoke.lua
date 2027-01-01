@@ -47,6 +47,21 @@ local function check_readability()
   assert(hl("Visual").bg ~= cursor.bg, "Visual selection must differ from the cursor line")
   assert(hl("TelescopeSelection").bold, "Telescope selection lacks a text cue")
   assert(hl("BlinkCmpMenuSelection").underline, "Blink selection lacks a text cue")
+  -- Check actual resolved popup text, outlines, modified indicators, and
+  -- statusline text; transparent backgrounds inherit Normal's background.
+  for _, name in ipairs({
+    "NoiceCmdlinePopup", "BufferLineModified", "BufferLineModifiedVisible",
+    "BufferLineModifiedSelected", "lualine_a_mode", "lualine_b_branch",
+  }) do
+    local h = hl(name)
+    assert(contrast(h.fg, h.bg or normal.bg) >= 4.5, name .. " text contrast is too low")
+  end
+  for _, name in ipairs({
+    "NoiceCmdlinePopupBorder", "NoiceCmdlinePopupBorderSearch", "TelescopePromptBorder",
+  }) do
+    local h = hl(name)
+    assert(contrast(h.fg, h.bg or normal.bg) >= 3, name .. " border contrast is too low")
+  end
 end
 
 -- Each mapping must change only its own window-local number option.

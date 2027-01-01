@@ -65,15 +65,15 @@ in
             bg = colors.base00;
           };
           modified = {
-            fg = colors.base03;
+            fg = colors.base05;
             bg = colors.base00;
           };
           modified_visible = {
-            fg = colors.base00;
+            fg = colors.base05;
             bg = colors.base00;
           };
           modified_selected = {
-            fg = colors.base0B;
+            fg = colors.base05;
             bg = colors.base01;
           };
           tab_close = {
