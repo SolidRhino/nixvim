@@ -49,6 +49,36 @@ local function check_readability()
   assert(hl("BlinkCmpMenuSelection").underline, "Blink selection lacks a text cue")
 end
 
+-- Move a multi-line selection to both file boundaries and back again.
+local function check_visual_line_moves()
+  local original = vim.api.nvim_get_current_buf()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_set_current_buf(buf)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "one", "two", "three", "four", "five" })
+  vim.api.nvim_win_set_cursor(0, { 2, 0 })
+  vim.api.nvim_feedkeys("Vjj", "nx", false)
+  local function move(key, expected, first, last)
+    vim.v.errmsg = ""
+    vim.api.nvim_feedkeys(key, "mx", false)
+    assert(vim.v.errmsg == "", key .. " failed: " .. vim.v.errmsg)
+    assert(vim.deep_equal(vim.api.nvim_buf_get_lines(buf, 0, -1, false), expected),
+      key .. " did not preserve the selected lines in order")
+    assert(vim.fn.mode() == "V", key .. " lost the linewise selection")
+    local anchor, cursor = vim.fn.line("v"), vim.fn.line(".")
+    assert(math.min(anchor, cursor) == first and math.max(anchor, cursor) == last,
+      key .. " selected the wrong lines")
+  end
+  move("K", { "two", "three", "four", "one", "five" }, 1, 3)
+  move("K", { "two", "three", "four", "one", "five" }, 1, 3)
+  move("J", { "one", "two", "three", "four", "five" }, 2, 4)
+  move("J", { "one", "five", "two", "three", "four" }, 3, 5)
+  move("J", { "one", "five", "two", "three", "four" }, 3, 5)
+  move("K", { "one", "two", "three", "four", "five" }, 2, 4)
+  vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+  vim.api.nvim_set_current_buf(original)
+  vim.api.nvim_buf_delete(buf, { force = true })
+end
+
 -- Each mapping must change only its own window-local number option.
 local function check_line_number_toggle(key, number, relativenumber)
   assert(vim.wo.number and vim.wo.relativenumber, "Expected combined numbering before " .. key)
@@ -67,6 +97,7 @@ local function check()
   check_readability()
   check_line_number_toggle("ul", false, true)
   check_line_number_toggle("uL", true, false)
+  check_visual_line_moves()
   -- mini.files must still own intentional directory edits on both 0.12 and
   -- 0.13; merely clearing the startup error would miss a broken explorer.
   local directory = vim.fn.tempname()
