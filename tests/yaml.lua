@@ -9,7 +9,7 @@ local function check()
   assert(yaml.schemaStore.enable == false and yaml.schemaStore.url == "",
     "Built-in catalog must not replace the pinned SchemaStore catalog")
 
-  local opened, starts = false, 0
+  local opened, starts, notified_settings = false, 0, nil
   vim.lsp.config("yamlls", {
     cmd = function(dispatchers)
       starts = starts + 1
@@ -25,7 +25,9 @@ local function check()
           return true, request_id
         end,
         notify = function(method, params)
-          if method == "textDocument/didOpen" then
+          if method == "workspace/didChangeConfiguration" then
+            notified_settings = vim.deepcopy(params.settings)
+          elseif method == "textDocument/didOpen" then
             opened = params.textDocument.languageId == "yaml"
           elseif method == "exit" then
             closing = true
@@ -47,8 +49,10 @@ local function check()
   local clients = vim.lsp.get_clients({ bufnr = buf })
   assert(starts == 1 and #clients == 1 and clients[1].name == "yamlls",
     "Expected exactly one native YAML language server")
-  assert(vim.deep_equal(clients[1].settings.yaml.schemas, yaml.schemas),
-    "YAML client lost SchemaStore settings")
+  assert(vim.wait(1000, function() return notified_settings ~= nil end, 10),
+    "YAML server did not receive workspace configuration")
+  assert(vim.deep_equal(notified_settings.yaml, yaml),
+    "YAML server did not receive the configured SchemaStore settings")
   assert(vim.v.errmsg == "", "YAML runtime error: " .. vim.v.errmsg)
 end
 
