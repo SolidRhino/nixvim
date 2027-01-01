@@ -9,6 +9,21 @@ let
       silent = true;
     };
   };
+  mapDiagnostic = key: count: desc: {
+    inherit key;
+    mode = "n";
+    action.__raw = ''
+      function()
+        vim.diagnostic.jump({
+          count = ${toString count},
+          on_jump = function(_, bufnr)
+            vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+          end,
+        })
+      end
+    '';
+    options.desc = desc;
+  };
 in
 {
   plugins.lspconfig.enable = true;
@@ -56,16 +71,8 @@ in
     ];
   };
   keymaps = [
-    {
-      key = "[d";
-      action.__raw = "function() vim.diagnostic.jump({ count = -1, float = true }) end";
-      options.desc = "Previous diagnostic";
-    }
-    {
-      key = "]d";
-      action.__raw = "function() vim.diagnostic.jump({ count = 1, float = true }) end";
-      options.desc = "Next diagnostic";
-    }
+    (mapDiagnostic "[d" (-1) "Previous diagnostic")
+    (mapDiagnostic "]d" 1 "Next diagnostic")
     {
       key = "<leader>cd";
       action.__raw = "vim.diagnostic.open_float";

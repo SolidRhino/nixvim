@@ -30,9 +30,6 @@
     float = {
       border = "rounded";
     };
-    jump = {
-      severity.__raw = "vim.diagnostic.severity.WARN";
-    };
   };
   opts = {
     # Keep relative motions, with the absolute line number at the cursor.
