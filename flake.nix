@@ -66,6 +66,10 @@
 
           checks = {
             theme-override = import ./tests/theme.nix { inherit pkgs nvim; };
+            update-privacy = pkgs.runCommand "update-privacy" { nativeBuildInputs = [ pkgs.git ]; } ''
+              bash ${./tests/update-privacy.sh} ${self'.packages.privacy-scan}/bin/privacy-scan
+              touch "$out"
+            '';
             pre-commit-check = pre-commit-hooks.lib.${system}.run {
               src = ./.;
               hooks = {
@@ -84,6 +88,28 @@
           formatter = pkgs.nixfmt;
 
           packages.default = nvim;
+
+          # CI builds this from the trusted base before resolving an update.
+          packages.privacy-scan = pkgs.writeShellApplication {
+            name = "privacy-scan";
+            runtimeInputs = [
+              pkgs.git
+              pkgs.gitleaks
+            ];
+            text = ''
+              if [[ "$#" != 1 || "$1" != staged ]]; then
+                echo "Usage: privacy-scan staged" >&2
+                exit 2
+              fi
+              git diff --cached --no-ext-diff --no-textconv >/dev/null
+              exec gitleaks git --staged --redact=100 --no-banner \
+                --config "${pkgs.writeText "gitleaks-default.toml" ''
+                  [extend]
+                  useDefault = true
+                ''}" \
+                --ignore-gitleaks-allow --gitleaks-ignore-path=/dev/null
+            '';
+          };
 
           devShells = {
             default = with pkgs; mkShell { inherit (self'.checks.pre-commit-check) shellHook; };
