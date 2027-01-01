@@ -50,11 +50,16 @@ local function check_readability()
   -- Check actual resolved popup text, outlines, modified indicators, and
   -- statusline text; transparent backgrounds inherit Normal's background.
   for _, name in ipairs({
-    "NoiceCmdlinePopup", "BufferLineModified", "BufferLineModifiedVisible",
-    "BufferLineModifiedSelected", "lualine_a_mode", "lualine_b_branch",
+    "NoiceCmdlinePopup", "BufferLineBufferSelected",
+    "BufferLineModified", "BufferLineModifiedVisible", "BufferLineModifiedSelected",
+    "lualine_a_mode", "lualine_b_branch", "lualine_y_filename",
   }) do
     local h = hl(name)
     assert(contrast(h.fg, h.bg or normal.bg) >= 4.5, name .. " text contrast is too low")
+  end
+  for _, name in ipairs({ "Pmenu", "TelescopePromptNormal" }) do
+    local h = hl(name)
+    assert(contrast(h.fg or normal.fg, h.bg or normal.bg) >= 4.5, name .. " text contrast is too low")
   end
   for _, name in ipairs({
     "NoiceCmdlinePopupBorder", "NoiceCmdlinePopupBorderSearch", "TelescopePromptBorder",
