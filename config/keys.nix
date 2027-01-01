@@ -127,18 +127,34 @@
     {
       mode = "v";
       key = "J";
-      action = ":m '>+1<CR>gv=gv";
+      action.__raw = ''
+        function()
+          if math.max(vim.fn.line("v"), vim.fn.line(".")) == vim.fn.line("$") then
+            return "<Ignore>"
+          end
+          return ":m '>+1<CR>gv=gv"
+        end
+      '';
       options = {
-        desc = "Use move command when line is highlighted ";
+        expr = true;
+        desc = "Move selected lines down";
       };
     }
 
     {
       mode = "v";
       key = "K";
-      action = ":m '>-2<CR>gv=gv";
+      action.__raw = ''
+        function()
+          if math.min(vim.fn.line("v"), vim.fn.line(".")) == 1 then
+            return "<Ignore>"
+          end
+          return ":m '<-2<CR>gv=gv"
+        end
+      '';
       options = {
-        desc = "Use move command when line is highlighted ";
+        expr = true;
+        desc = "Move selected lines up";
       };
     }
 
