@@ -62,9 +62,56 @@ local function check_line_number_toggle(key, number, relativenumber)
   assert(vim.wo.number and vim.wo.relativenumber, key .. " did not restore combined numbering")
 end
 
+-- Exercise the user's actual mappings with all four diagnostic severities.
+local function check_diagnostic_navigation()
+  local original = vim.api.nvim_get_current_buf()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_set_current_buf(buf)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "start", "error", "info", "warning", "hint", "end" })
+  local ns = vim.api.nvim_create_namespace("nixvim-smoke-diagnostics")
+  local severity = vim.diagnostic.severity
+  vim.diagnostic.set(ns, buf, {
+    { lnum = 1, col = 0, severity = severity.ERROR, message = "error fixture" },
+    { lnum = 2, col = 0, severity = severity.INFO, message = "info fixture" },
+    { lnum = 3, col = 0, severity = severity.WARN, message = "warning fixture" },
+    { lnum = 4, col = 0, severity = severity.HINT, message = "hint fixture" },
+  })
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  local function jump(key, row, message)
+    local win = vim.api.nvim_get_current_win()
+    vim.api.nvim_feedkeys(key, "mx", false)
+    assert(vim.api.nvim_win_get_cursor(win)[1] == row, key .. " skipped " .. message)
+    local popup
+    assert(vim.wait(1000, function()
+      for _, candidate in ipairs(vim.api.nvim_list_wins()) do
+        if vim.api.nvim_win_get_config(candidate).relative ~= "" then
+          local lines = vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(candidate), 0, -1, false)
+          if table.concat(lines, " "):find(message, 1, true) then
+            popup = candidate
+            return true
+          end
+        end
+      end
+      return false
+    end, 10), key .. " did not show a diagnostic popup for " .. message)
+    assert(vim.api.nvim_get_current_win() == win, "Diagnostic popup stole focus")
+    vim.api.nvim_win_close(popup, true)
+  end
+  for _, item in ipairs({ { 2, "error fixture" }, { 3, "info fixture" }, { 4, "warning fixture" }, { 5, "hint fixture" } }) do
+    jump("]d", item[1], item[2])
+  end
+  for _, item in ipairs({ { 4, "warning fixture" }, { 3, "info fixture" }, { 2, "error fixture" }, { 5, "hint fixture" } }) do
+    jump("[d", item[1], item[2])
+  end
+  vim.diagnostic.reset(ns, buf)
+  vim.api.nvim_set_current_buf(original)
+  vim.api.nvim_buf_delete(buf, { force = true })
+end
+
 local function check()
   assert(vim.v.errmsg == "", "Startup error: " .. vim.v.errmsg)
   check_readability()
+  check_diagnostic_navigation()
   check_line_number_toggle("ul", false, true)
   check_line_number_toggle("uL", true, false)
   -- mini.files must still own intentional directory edits on both 0.12 and
