@@ -1,8 +1,6 @@
 { config, lib, ... }:
 let
-  colors = import ../config/colors/${config.theme}.nix { };
-  # Edge Dark uses its text color for base02 instead of a surface shade.
-  focusBackground = if config.theme == "edge-dark" then colors.base03 else colors.base02;
+  inherit (import ./palette.nix config.theme) colors popupBackground focusBackground;
 in
 {
   config = lib.mkIf config.colorschemes.base16.enable {
@@ -64,16 +62,16 @@ in
 
       # Telescope
       TelescopePromptBorder = {
-        fg = base01;
-        bg = base01;
+        fg = base05;
+        bg = popupBackground;
       };
       TelescopePromptNormal = {
         fg = "none";
-        bg = base01;
+        bg = popupBackground;
       };
       TelescopePromptPrefix = {
         fg = base08;
-        bg = base01;
+        bg = popupBackground;
       };
 
       TelescopeSelection = {
@@ -85,15 +83,15 @@ in
       # Popup menu
       Pmenu = {
         fg = "none";
-        bg = base01;
+        bg = popupBackground;
       };
       PmenuSbar = {
         fg = "none";
-        bg = base01;
+        bg = popupBackground;
       };
       PmenuThumb = {
         fg = "none";
-        bg = base01;
+        bg = popupBackground;
       };
       PmenuSel = {
         fg = base00;
@@ -153,16 +151,16 @@ in
 
       # Noice
       NoiceCmdlinePopup = {
-        fg = base04;
-        bg = base01;
+        fg = base05;
+        bg = popupBackground;
       };
       NoiceCmdlinePopupBorder = {
-        fg = base01;
-        bg = base01;
+        fg = base05;
+        bg = popupBackground;
       };
       NoiceCmdlinePopupBorderSearch = {
-        fg = base01;
-        bg = base01;
+        fg = base05;
+        bg = popupBackground;
       };
 
       # Treesitter

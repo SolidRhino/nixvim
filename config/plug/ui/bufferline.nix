@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  colors = import ../../colors/${config.theme}.nix { };
+  inherit (import ../../palette.nix config.theme) colors popupBackground;
 in
 {
   plugins = {
@@ -25,7 +25,7 @@ in
           };
           buffer_selected = {
             fg = colors.base05;
-            bg = colors.base01;
+            bg = popupBackground;
             italic = false;
           };
           buffer_visible = {
@@ -42,11 +42,11 @@ in
           };
           close_button_selected = {
             fg = colors.base08;
-            bg = colors.base01;
+            bg = popupBackground;
           };
           indicator_selected = {
             fg = colors.base0E;
-            bg = colors.base01;
+            bg = popupBackground;
           };
           indicator_visible = {
             fg = colors.base0E;
@@ -65,16 +65,16 @@ in
             bg = colors.base00;
           };
           modified = {
-            fg = colors.base03;
+            fg = colors.base05;
             bg = colors.base00;
           };
           modified_visible = {
-            fg = colors.base00;
+            fg = colors.base05;
             bg = colors.base00;
           };
           modified_selected = {
-            fg = colors.base0B;
-            bg = colors.base01;
+            fg = colors.base05;
+            bg = popupBackground;
           };
           tab_close = {
             fg = colors.base00;
@@ -90,7 +90,7 @@ in
           };
           duplicate_selected = {
             fg = "none";
-            bg = colors.base01;
+            bg = popupBackground;
             italic = false;
           };
         };
